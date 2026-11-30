@@ -9,6 +9,7 @@ dependencies = [
     "pandas>=2.1",
     "jsonschema>=4.21",
     "pyyaml>=6.0",
+    "pyarrow>=26.0.1",
 ]
 
 [dependency-groups]
@@ -20,6 +21,8 @@ package = false
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+# Kaggle notebooks are vendored upstream code; keep them byte-identical to the source.
+extend-exclude = ["competition/kaggle"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
