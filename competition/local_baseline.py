@@ -104,22 +104,29 @@ class AnalogRanker:
                 if key is not None and sim > best.get(key, 0.0):
                     best[key] = float(sim)
 
-        masses = {}
+        masses, mkeys = {}, {}
         for mol, grp in queries.groupby("molecule_id"):
             ms = [neutral_mass(mz, a) for mz, a in zip(grp.precursor_mz, grp.adduct, strict=True)]
             ms = [x for x in ms if x]
             masses[mol] = float(np.median(ms)) if ms else None
+            mkeys[mol] = grp.mkey.iloc[0]
 
         out: dict[str, dict[str, list[str]]] = {sc: {} for sc in scenarios}
         for sc in scenarios:
             for mol, mass in masses.items():
-                out[sc][mol] = self._score(mass, neigh.get((sc, mol), {}))
+                drop = policy.pool_keys_to_drop(mkeys[mol], sc)
+                out[sc][mol] = self._score(mass, neigh.get((sc, mol), {}), drop)
         return out
 
-    def _score(self, mass: float | None, neighbours: dict[str, float]) -> list[str]:
+    def _score(
+        self, mass: float | None, neighbours: dict[str, float], drop: frozenset[str] = frozenset()
+    ) -> list[str]:
         if mass is None:
             return []
         keys, ppm = self.candidates(mass)
+        if drop:
+            keep = np.array([k not in drop for k in keys], dtype=bool)
+            keys, ppm = keys[keep], ppm[keep]
         if len(keys) == 0:
             return []
         fps = [self.fp(k) for k in keys]
