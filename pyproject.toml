@@ -10,6 +10,7 @@ dependencies = [
     "jsonschema>=4.21",
     "pyyaml>=6.0",
     "pyarrow>=26.0.1",
+    "scipy>=1.17.1",
 ]
 
 [dependency-groups]
@@ -41,6 +42,8 @@ protected_paths = [
     "harness/eval/",
     "competition/eval_impl.py",
     "competition/cv_split.py",
+    "competition/cv_data.py",
+    "competition/cv_suite.py",
     "COMPETITION.md",
 ]
 forbidden_globs = [
