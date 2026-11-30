@@ -5,6 +5,7 @@ Free プランの Private リポジトリでは GitHub Wiki が使えないた�
 ## 学習の入口
 
 - [CASMI 2026 学習ロードマップ](Science/casmi-learning-roadmap.md) — LC-MS/MS の基礎から、予測の評価と誤り分析まで。
+- [CASMI 2026 実習ノート](Science/casmi-course/README.md) — スペクトルの読み方から実験案まで、全6回の Jupyter Notebook。
 
 ## ページの構成
 
