@@ -44,7 +44,7 @@ def test_vectorize_topk_precursor_and_norm():
 
 def test_exclusion_policy_scenarios():
     meta = pd.DataFrame(
-        {"inchikey14": ["A", "A", "A", "B"], "ingest_lib": ["riken", "gnps", "riken", "riken"]}
+        {"mkey": ["A", "A", "A", "B"], "ingest_lib": ["riken", "gnps", "riken", "riken"]}
     )
     pol = ExclusionPolicy(meta)
     assert sorted(pol.rows_to_mask("A", "riken", "lib-present")) == [0, 2]

@@ -86,9 +86,7 @@ class AnalogRanker:
                 for j, (qi, row) in enumerate(sub.iterrows()):
                     for sc in scenarios:
                         s = sims[:, j].copy()
-                        masked = self.local[md][
-                            policy.rows_to_mask(row.inchikey14, row.query_lib, sc)
-                        ]
+                        masked = self.local[md][policy.rows_to_mask(row.mkey, row.query_lib, sc)]
                         s[masked[masked >= 0]] = 0.0
                         k = min(self.K, len(s) - 1)
                         top = np.argpartition(-s, k)[:k]

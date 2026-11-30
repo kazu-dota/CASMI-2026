@@ -32,6 +32,18 @@ def inchikey14(smiles: str) -> str | None:
     return key.split("-")[0] if key else None
 
 
+def inchikey14_many(smiles: list[str], workers: int | None = None) -> list[str | None]:
+    """Metric keys for many SMILES in parallel (tautomer canonicalisation is ~3 ms each)."""
+    import os
+    from concurrent.futures import ProcessPoolExecutor
+
+    workers = workers or max(1, (os.cpu_count() or 2) - 2)
+    if workers == 1 or len(smiles) < 2000:
+        return [inchikey14(s) for s in smiles]
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        return list(ex.map(inchikey14, smiles, chunksize=500))
+
+
 # --- masses -------------------------------------------------------------------------------
 
 PROTON = 1.007276
