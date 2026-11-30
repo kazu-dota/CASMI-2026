@@ -1,5 +1,6 @@
 # Source of truth for repository labels (synced by .github/workflows/labels.yml).
 - { name: "status:idea",        color: "ededed", description: "起票直後のアイデア" }
+- { name: "status:discussion",  color: "f9d0c4", description: "科学者と DS が批判的レビュー中" }
 - { name: "status:triaged",     color: "c5def5", description: "優先度スコア付与済み" }
 - { name: "status:ready",       color: "0e8a16", description: "人間が着手を承認" }
 - { name: "status:in-progress", color: "fbca04", description: "実装・実験中(PR あり)" }
@@ -8,6 +9,11 @@
 - { name: "result:adopted",      color: "0e8a16", description: "採用(merge)" }
 - { name: "result:rejected",     color: "b60205", description: "棄却(仮説は否定された)" }
 - { name: "result:inconclusive", color: "cccccc", description: "結論出ず" }
+
+- { name: "review:go",     color: "0e8a16", description: "批判的レビュー: 両者 go(CI が付与)" }
+- { name: "review:revise", color: "fbca04", description: "批判的レビュー: 改訂して次のラウンドへ(CI が付与)" }
+- { name: "review:reject", color: "b60205", description: "批判的レビュー: 両者 reject(CI が付与)" }
+- { name: "review:split",  color: "d93f0b", description: "批判的レビュー: 2 ラウンドで合意せず → 人間が判断(CI が付与)" }
 
 - { name: "kind:idea",       color: "1d76db", description: "検証可能な仮説" }
 - { name: "kind:research",   color: "5319e7", description: "調査タスク" }
@@ -20,6 +26,7 @@
 - { name: "run:ideator",        color: "bfdadc", description: "アイデア出しを起動" }
 - { name: "run:prioritizer",    color: "bfdadc", description: "優先順位付けを起動" }
 - { name: "run:data-scientist", color: "bfdadc", description: "DS を起動" }
+- { name: "run:idea-review",    color: "bfdadc", description: "アイデアの批判的レビュー(科学者 → DS)を1ラウンド起動" }
 - { name: "run:reviewer",       color: "bfdadc", description: "レビュワーを起動" }
 
 - { name: "approved:ready",       color: "000000", description: "【人間のみ】着手承認" }

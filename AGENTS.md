@@ -24,6 +24,7 @@
 | 設計の全体像・状態遷移 | `docs/design.md` |
 | コンペ固有の事実(指標・制約・締切・ライセンス) | `COMPETITION.md` |
 | ロール定義(正本) | `.agents/roles/*.md` |
+| ロール横断の手順(批判的レビューなど) | `.agents/protocols/*.md` |
 | ロール → エンジンの割り当て | `agents.yml` |
 | 汎用の評価・追跡の仕組み | `harness/` |
 | コンペ固有の実装 | `competition/` |
@@ -46,10 +47,11 @@ uv run pytest
 uv run python -m harness.eval.run --pred <pred.csv> --truth <truth.csv> --exp-id <id>
 scripts/gpu-run.sh <exp-id> -- <command>  # GPU ジョブをキューに積む
 scripts/run-agent.sh <role> <issue|pr番号> [engine]
+scripts/idea-review.sh <issue>... | --all  # アイデアの批判的レビュー(科学者 → DS → 起票者)
 ```
 
 ## 状態ラベル(要約)
 
-`status:idea → status:triaged → (人間が approved:ready を付与) → status:ready → status:in-progress → status:in-review → close (result:adopted / rejected / inconclusive)`
+`status:idea → status:discussion(科学者と DS の批判的レビュー → review:*) → status:triaged → (人間が approved:ready を付与) → status:ready → status:in-progress → status:in-review → close (result:adopted / rejected / inconclusive)`
 
-起動ラベル `run:<role>` を付けると、self-hosted runner がそのロールを起動します(P1 以降)。
+批判的レビューの手順は `.agents/protocols/idea-review.md`。起動ラベル `run:<role>` を付けると、self-hosted runner がそのロールを起動します(P1 以降)。
