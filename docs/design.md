@@ -26,7 +26,10 @@
 stateDiagram-v2
     direction LR
     [*] --> idea: アイデア出し / 調査者 / 科学者 が Issue 起票
-    idea --> triaged: 優先順位付け(スコアを Project に記入)
+    idea --> discussion: 科学者 → DS が Issue 上で批判的レビュー(最大2ラウンド)
+    discussion --> discussion: review:revise → 起票者が応答・改訂
+    discussion --> triaged: review:go / split → 優先順位付け(スコアを Project に記入)
+    discussion --> dropped: review:reject
     triaged --> ready: 【人間】着手承認
     ready --> in_progress: DS がブランチを作成・draft PR
     in_progress --> eval_done: GPU キュー → 評価ハーネス → CI が結果をコメント
@@ -37,7 +40,8 @@ stateDiagram-v2
     triaged --> dropped: 重複・低優先度
 ```
 
-- **外側ループ(戦略、1日1回)**: 調査者・科学者 → アイデア出し → 優先順位付け → 人間が ready を選ぶ
+- **外側ループ(戦略、1日1回)**: 調査者・科学者 → アイデア出し → **批判的レビュー(科学者 ↔ DS、`scripts/idea-review.sh --all`)** → 優先順位付け → 人間が ready を選ぶ
+- **批判的レビュー**: GPU 7時間と人間の承認を、検証に値する仮説だけに使うための関門。手順・書式・判定の集計規則は `.agents/protocols/idea-review.md`。判定(`review:*`)は CI がコメントのマーカーから集計する
 - **内側ループ(実験、1 Issue = 1 PR)**: DS → GPU キュー → 評価ハーネス → CI → レビュワー → 人間が merge / close
 - **夜間**: ready の Issue を DS が順に処理し、学習ジョブは GPU キューで直列実行する。朝、人間はレビュー済みの PR を確認する
 
@@ -47,10 +51,11 @@ stateDiagram-v2
 
 | 種類 | ラベル |
 |---|---|
-| 状態 | `status:idea` `status:triaged` `status:ready` `status:in-progress` `status:in-review` |
+| 状態 | `status:idea` `status:discussion` `status:triaged` `status:ready` `status:in-progress` `status:in-review` |
 | 結果 | `result:adopted` `result:rejected` `result:inconclusive` |
+| レビュー判定(CI が付与) | `review:go` `review:revise` `review:reject` `review:split` |
 | 種別 | `kind:idea` `kind:research` `kind:infra` `kind:bug` `kind:submission` |
-| 起動 | `run:researcher` `run:scientist` `run:ideator` `run:prioritizer` `run:ds` `run:reviewer`(付与すると Actions がそのロールを起動) |
+| 起動 | `run:researcher` `run:scientist` `run:ideator` `run:prioritizer` `run:ds` `run:reviewer` `run:idea-review`(付与すると Actions がそのロールを起動) |
 | 人間専用 | `approved:ready` `approved:eval-change` `approved:submit`(**エージェントは付けない**。CI が付与者を検証) |
 
 > **エージェント用の GitHub アカウント(machine user)を分けることを推奨する(P1)。** 同じアカウントで動かすと、`approved:*` を付けたのが人間かエージェントかを CI で区別できない。bot アカウントを collaborator として追加し、そのアカウントの fine-grained PAT をエージェントに渡す。これで「付与者 = オーナー本人」の検証が意味を持つ。

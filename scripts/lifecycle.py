@@ -5,7 +5,9 @@ review : PR passes CI / marked ready -> linked issue: status:in-review
 closed : PR closed -> linked issue gets result:* (and is closed if not merged);
          a row is appended to wiki/Experiment-Log.md on the default branch.
 approve: issue labeled approved:ready by an approver -> status:ready
-         (label added by a non-approver is removed)
+         (label added by a non-approver is removed; an idea without review:go gets a warning)
+comment: idea-review comment on an idea issue -> status:idea -> status:discussion and
+         the review:* outcome label (see .agents/protocols/idea-review.md)
 """
 
 from __future__ import annotations
@@ -18,11 +20,13 @@ import sys
 from datetime import date
 from pathlib import Path
 
+from idea_review import OUTCOME_LABELS, has_review, outcome
 from policy import ROOT, approvers, gh_json, policy, run
 
 LOG = ROOT / "wiki" / "Experiment-Log.md"
 STATUS_LABELS = [
     "status:idea",
+    "status:discussion",
     "status:triaged",
     "status:ready",
     "status:in-progress",
@@ -116,6 +120,66 @@ def on_issue_labeled(event: dict, repo: str) -> None:
         )
         return
     set_status(repo, issue, "status:ready")
+    labels = {lb["name"] for lb in event["issue"].get("labels", [])}
+    if "kind:idea" in labels and "review:go" not in labels:
+        run(
+            "gh",
+            "issue",
+            "comment",
+            str(issue),
+            "-R",
+            repo,
+            "-b",
+            "⚠️ この Issue は批判的レビューで `review:go` になっていない状態で承認されました"
+            "(人間の判断が優先されます)。"
+            "レビューの手順は `.agents/protocols/idea-review.md` を参照してください。",
+        )
+
+
+def issue_comments(repo: str, issue: int) -> list[str]:
+    pages = gh_json("api", "--paginate", "--slurp", f"repos/{repo}/issues/{issue}/comments") or []
+    flat = [c for page in pages for c in page] if pages and isinstance(pages[0], list) else pages
+    return [c.get("body", "") for c in sorted(flat, key=lambda c: c["created_at"])]
+
+
+def on_issue_comment(event: dict, repo: str) -> None:
+    issue = event["issue"]
+    if issue.get("pull_request") or issue.get("state") != "open":
+        return
+    labels = {lb["name"] for lb in issue.get("labels", [])}
+    if "kind:idea" not in labels:
+        return
+    comments = issue_comments(repo, issue["number"])
+    if not has_review(comments):
+        return
+    if "status:idea" in labels:
+        set_status(repo, issue["number"], "status:discussion")
+    result = outcome(comments)
+    if result is None:
+        return
+    rnd, label = result
+    if label in labels:
+        return
+    for old in OUTCOME_LABELS:
+        if old in labels:
+            run("gh", "issue", "edit", str(issue["number"]), "-R", repo, "--remove-label", old)
+    run("gh", "issue", "edit", str(issue["number"]), "-R", repo, "--add-label", label)
+    nxt = {
+        "review:go": "優先順位付け(prioritizer)がスコアを付けます。",
+        "review:revise": "起票者が応答と本文の改訂をして、次のラウンドを起動してください。",
+        "review:reject": "優先順位付けが理由を添えて close します(人間が覆してもよい)。",
+        "review:split": "2 ラウンドで合意できませんでした。人間が判断してください。",
+    }[label]
+    run(
+        "gh",
+        "issue",
+        "comment",
+        str(issue["number"]),
+        "-R",
+        repo,
+        "-b",
+        f"🤖 idea-review ラウンド {rnd} の集計: **`{label}`**。{nxt}",
+    )
 
 
 def main() -> int:
@@ -124,6 +188,8 @@ def main() -> int:
     repo = os.environ["GITHUB_REPOSITORY"]
     if kind == "approve":
         on_issue_labeled(event, repo)
+    elif kind == "comment":
+        on_issue_comment(event, repo)
     else:
         on_pr(kind, event, repo)
     return 0
