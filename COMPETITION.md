@@ -13,9 +13,9 @@
 
 | ファイル | 中身 |
 |---|---|
-| `test.parquet` | 400分子、1,213スペクトル、**すべて timsTOF**。付加イオン: [M+H]+ 959 / [M-H]- 193 / [M+CH2O2-H]- 31 / [M+Na]+ 22 / その他 |
+| `test.parquet`(手元) | **形式確認用のダミー**。400分子・1,213スペクトルが、すべて `enveda-180`(train)のスペクトルの写し(コサイン 1.0、precursor m/z と付加イオンも一致。2026-11-30 確認)。**付加イオンの比率などの統計は、隠しテストの根拠にならない**。本物のテストは採点用の再実行(Kaggle 上)でのみ読み込まれる |
 | `train.parquet` | 2,539,608スペクトル、275,810分子(InChIKey14)、11ライブラリ。timsTOF は 1,154,969スペクトルで、ほぼ全量が `enveda-180`(合成化合物ライブラリ) |
-| `train.parquet` の `enveda-np-examples` | 天然物・timsTOF の1,184スペクトル。**テストに最も近い分布** |
+| `train.parquet` の `enveda-np-examples` | 天然物・timsTOF の1,184スペクトル(250分子)。隠しテスト(天然物・timsTOF とされる)に最も近いと推定される分布。ただし隠しテストの統計は手元では確かめられない |
 | `sample_submission.csv` | `molecule_id`, `smiles`(25候補を `;` で連結) |
 
 - 列: `ingest_lib, normalized_smiles, inchikey, inchikey14, molecular_formula, ionization_mode, instrument_type, adduct, precursor_mz, precursor_error_ppm, ms2_mzs, ms2_normalized_intensities, num_peaks, collision_energy_ev, ...`
