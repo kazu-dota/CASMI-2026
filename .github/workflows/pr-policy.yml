@@ -1,0 +1,26 @@
+name: pr-policy
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled, ready_for_review]
+concurrency:
+  group: pr-policy-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  issues: read
+  pull-requests: write
+
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: astral-sh/setup-uv@v5
+        with: { enable-cache: true }
+      - run: uv sync --frozen || uv sync
+      - name: Check PR policy and post report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPROVERS: ${{ vars.APPROVERS }}
+        run: uv run python scripts/pr_policy.py --post

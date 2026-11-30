@@ -1,0 +1,27 @@
+# Source of truth for repository labels (synced by .github/workflows/labels.yml).
+- { name: "status:idea",        color: "ededed", description: "起票直後のアイデア" }
+- { name: "status:triaged",     color: "c5def5", description: "優先度スコア付与済み" }
+- { name: "status:ready",       color: "0e8a16", description: "人間が着手を承認" }
+- { name: "status:in-progress", color: "fbca04", description: "実装・実験中(PR あり)" }
+- { name: "status:in-review",   color: "d4c5f9", description: "レビュー中" }
+
+- { name: "result:adopted",      color: "0e8a16", description: "採用(merge)" }
+- { name: "result:rejected",     color: "b60205", description: "棄却(仮説は否定された)" }
+- { name: "result:inconclusive", color: "cccccc", description: "結論出ず" }
+
+- { name: "kind:idea",       color: "1d76db", description: "検証可能な仮説" }
+- { name: "kind:research",   color: "5319e7", description: "調査タスク" }
+- { name: "kind:infra",      color: "006b75", description: "基盤・CI・ツール" }
+- { name: "kind:bug",        color: "d73a4a", description: "不具合" }
+- { name: "kind:submission", color: "e99695", description: "Kaggle 提出候補" }
+
+- { name: "run:researcher",     color: "bfdadc", description: "調査者を起動" }
+- { name: "run:scientist",      color: "bfdadc", description: "科学者を起動" }
+- { name: "run:ideator",        color: "bfdadc", description: "アイデア出しを起動" }
+- { name: "run:prioritizer",    color: "bfdadc", description: "優先順位付けを起動" }
+- { name: "run:data-scientist", color: "bfdadc", description: "DS を起動" }
+- { name: "run:reviewer",       color: "bfdadc", description: "レビュワーを起動" }
+
+- { name: "approved:ready",       color: "000000", description: "【人間のみ】着手承認" }
+- { name: "approved:eval-change", color: "000000", description: "【人間のみ】評価の土台の変更を承認" }
+- { name: "approved:submit",      color: "000000", description: "【人間のみ】Kaggle 提出を承認" }

@@ -1,0 +1,36 @@
+# --- competition data / weights (never commit; CC BY-NC) ---
+data/
+input/
+*.parquet
+*.feather
+*.mgf
+*.msp
+*.mzML
+*.mzml
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.lmdb
+experiments/*/artifacts/
+
+# --- secrets ---
+.env
+.env.*
+kaggle.json
+
+# --- local work ---
+.worktrees/
+logs/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.claude/settings.local.json

@@ -1,0 +1,25 @@
+name: 提出候補
+description: Kaggle 提出の候補(提出は人間が approved:submit を付けてから行う)
+title: "[submit] "
+labels: ["kind:submission"]
+body:
+  - type: input
+    id: exp
+    attributes:
+      label: 実験 ID / PR
+    validations: { required: true }
+  - type: input
+    id: cv
+    attributes:
+      label: CV(MRR@25)
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes:
+      label: 提出する理由
+      description: LB で何を確かめたいか。CV との差が出たときの解釈
+  - type: textarea
+    id: package
+    attributes:
+      label: パッケージ
+      description: Notebook と依存 Dataset のバージョン、実行時間の実測

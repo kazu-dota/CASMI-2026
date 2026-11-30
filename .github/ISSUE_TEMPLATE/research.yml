@@ -1,0 +1,20 @@
+name: 調査
+description: 調査者・科学者への調査依頼
+title: "[research] "
+labels: ["kind:research", "status:idea"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: 問い
+    validations: { required: true }
+  - type: textarea
+    id: scope
+    attributes:
+      label: 範囲
+      description: 論文 / Kaggle Discussion / 公開 Notebook / ツール・DB など
+  - type: textarea
+    id: output
+    attributes:
+      label: 期待する成果物
+      description: 例)wiki/Research/<topic>.md と、そこから派生するアイデア Issue

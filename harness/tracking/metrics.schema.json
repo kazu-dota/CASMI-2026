@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "experiments/<id>/metrics.json",
+  "type": "object",
+  "required": ["exp_id", "metric", "higher_is_better", "cv", "scores", "git_sha", "created_at"],
+  "properties": {
+    "exp_id": { "type": "string", "minLength": 1 },
+    "metric": { "type": "string" },
+    "higher_is_better": { "type": "boolean" },
+    "cv": { "type": "number" },
+    "scores": { "type": "object", "additionalProperties": { "type": "number" } },
+    "lb": { "type": ["number", "null"] },
+    "git_sha": { "type": "string" },
+    "created_at": { "type": "string" },
+    "note": { "type": "string" }
+  }
+}

@@ -1,0 +1,45 @@
+name: lifecycle
+# Mechanical state transitions (see scripts/lifecycle.py).
+on:
+  issues:
+    types: [labeled]
+  pull_request:
+    types: [opened, ready_for_review, closed]
+concurrency:
+  group: lifecycle-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.issue.number }}
+permissions:
+  contents: write
+  issues: write
+  pull-requests: read
+
+jobs:
+  issue-approve:
+    if: github.event_name == 'issues' && github.event.label.name == 'approved:ready'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          APPROVERS: ${{ vars.APPROVERS }}
+        run: python3 scripts/lifecycle.py approve
+
+  pr-state:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: experiment-log  # serialize pushes to main
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.repository.default_branch }}" }
+      - id: lc
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KIND: ${{ github.event.action == 'opened' && 'opened' || github.event.action == 'ready_for_review' && 'review' || 'closed' }}
+        run: python3 scripts/lifecycle.py "$KIND"
+      - if: steps.lc.outputs.log_changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add wiki/Experiment-Log.md
+          git commit -m "wiki: log PR #${{ github.event.pull_request.number }}"
+          git pull --rebase -q && git push

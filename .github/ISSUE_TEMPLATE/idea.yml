@@ -1,0 +1,34 @@
+name: アイデア(仮説)
+description: 検証可能な仮説を1つ起票する(1 Issue = 1 仮説)
+title: "[idea] "
+labels: ["kind:idea", "status:idea"]
+body:
+  - type: textarea
+    id: hypothesis
+    attributes:
+      label: 仮説
+      description: 「X を Y すると MRR@25 が上がる。なぜなら Z」の形で
+    validations: { required: true }
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 根拠
+      description: 調査メモ・誤り分析・過去実験へのリンク(wiki/ や #番号)
+    validations: { required: true }
+  - type: textarea
+    id: method
+    attributes:
+      label: 検証方法
+      description: 変更点と、どの CV で何を比べるか。成功・失敗の判定基準
+    validations: { required: true }
+  - type: dropdown
+    id: cost
+    attributes:
+      label: コスト見込み
+      options: ["S(〜2h)", "M(半日)", "L(1日以上 / 夜間 GPU)"]
+    validations: { required: true }
+  - type: input
+    id: gain
+    attributes:
+      label: 期待改善幅(MRR@25)
+      placeholder: "+0.01"

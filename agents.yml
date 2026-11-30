@@ -1,0 +1,9 @@
+# ロール → エンジン(claude / codex)の割り当て。scripts/run-agent.sh と agent-dispatch ワークフローが読む。
+# 実装とレビューは別エンジンにする(異なるモデルでレビューするため)。
+roles:
+  researcher:     { engine: claude, role_file: .agents/roles/researcher.md }
+  scientist:      { engine: claude, role_file: .agents/roles/scientist.md }
+  ideator:        { engine: codex,  role_file: .agents/roles/ideator.md }
+  prioritizer:    { engine: claude, role_file: .agents/roles/prioritizer.md }
+  data-scientist: { engine: codex,  role_file: .agents/roles/data-scientist.md, worktree: true }
+  reviewer:       { engine: claude, role_file: .agents/roles/reviewer.md }

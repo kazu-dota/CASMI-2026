@@ -1,0 +1,38 @@
+name: agent-dispatch
+# Adding a `run:<role>` label launches that role on the local GPU machine (self-hosted runner).
+# Disabled until the repository variable AGENT_DISPATCH is set to "true" (P1).
+on:
+  issues:
+    types: [labeled]
+  pull_request:
+    types: [labeled]
+concurrency:
+  group: agent-${{ github.event.issue.number || github.event.pull_request.number }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  dispatch:
+    if: >-
+      vars.AGENT_DISPATCH == 'true' &&
+      startsWith(github.event.label.name, 'run:') &&
+      contains(format(',{0},{1},', vars.APPROVERS || github.repository_owner, vars.AGENT_BOTS), format(',{0},', github.actor))
+    runs-on: [self-hosted, linux, agent]
+    timeout-minutes: 360
+    env:
+      NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+      LABEL: ${{ github.event.label.name }}
+    steps:
+      - name: Consume the trigger label
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh issue edit "$NUMBER" -R "$GITHUB_REPOSITORY" --remove-label "$LABEL"
+      - name: Run agent in the persistent local checkout
+        # The runner uses the local clone (AGENT_REPO_DIR) so that agents share worktrees,
+        # caches and CLI logins. Agents authenticate with the machine's own gh / claude / codex.
+        run: |
+          cd "${AGENT_REPO_DIR:?set AGENT_REPO_DIR in the runner .env}"
+          git fetch -q origin && git checkout -q main && git pull -q --ff-only
+          scripts/run-agent.sh "${LABEL#run:}" "$NUMBER"

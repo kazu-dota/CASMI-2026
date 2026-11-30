@@ -1,0 +1,52 @@
+[project]
+name = "casmi-2026"
+version = "0.1.0"
+description = "Kaggle Enveda CASMI 2026 with an agent loop harness"
+requires-python = ">=3.11"
+dependencies = [
+    "rdkit>=2024.3",
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "jsonschema>=4.21",
+    "pyyaml>=6.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+# --- harness policy (read by scripts/*.py and CI) -----------------------------
+[tool.harness]
+primary_metric = "mrr@25"
+higher_is_better = true
+max_file_mb = 5
+# Changing these requires the human-only label `approved:eval-change`.
+protected_paths = [
+    "harness/eval/",
+    "competition/eval_impl.py",
+    "competition/cv_split.py",
+    "COMPETITION.md",
+]
+forbidden_globs = [
+    "data/*", "input/*", "kaggle.json", ".env", ".env.*",
+    "*.parquet", "*.feather", "*.mgf", "*.msp", "*.mzML", "*.mzml",
+    "*.npy", "*.npz", "*.h5", "*.hdf5", "*.pt", "*.pth", "*.ckpt",
+    "*.safetensors", "*.onnx", "*.lmdb", "experiments/*/artifacts/*",
+]
+human_only_labels = ["approved:ready", "approved:eval-change", "approved:submit"]
+experiment_branch_prefix = "exp/"
+experiment_pr_sections = ["## 仮説", "## 変更", "## 結果", "## 結論"]
+other_pr_sections = ["## 変更"]
