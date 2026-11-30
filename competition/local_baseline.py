@@ -29,6 +29,7 @@ class AnalogRanker:
     K = 30
     PPM = 10.0
     MAX_OUT = 25
+    RETURN_KEYS = False  # analysis: return InChIKey14s instead of SMILES
     CHUNK = 64
 
     def __init__(self, cv_dir: Path | str):
@@ -135,4 +136,6 @@ class AnalogRanker:
             tan = np.asarray(DataStructs.BulkTanimotoSimilarity(nfp, fps))
             np.maximum(score, sim * tan, out=score)
         order = np.lexsort((ppm, -score))[: self.MAX_OUT]
+        if self.RETURN_KEYS:
+            return list(keys[order])
         return [self.smiles_of[k] for k in keys[order]]
