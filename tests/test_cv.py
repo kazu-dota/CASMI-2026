@@ -50,3 +50,12 @@ def test_exclusion_policy_scenarios():
     assert sorted(pol.rows_to_mask("A", "riken", "lib-present")) == [0, 2]
     assert sorted(pol.rows_to_mask("A", "riken", "lib-absent")) == [0, 1, 2]
     assert len(pol.rows_to_mask("Z", "riken", "lib-absent")) == 0
+
+
+def test_pool_absent_drops_all_aliases_and_hides_rows():
+    meta = pd.DataFrame({"mkey": ["A", "A", "B"], "ingest_lib": ["riken", "gnps", "riken"]})
+    pool = pd.DataFrame({"key14": ["A1", "A2", "B1"], "mkey": ["A", "A", "B"]})
+    pol = ExclusionPolicy(meta, pool)
+    assert pol.pool_keys_to_drop("A", "pool-absent") == {"A1", "A2"}
+    assert pol.pool_keys_to_drop("A", "lib-absent") == frozenset()
+    assert sorted(pol.rows_to_mask("A", "riken", "pool-absent")) == [0, 1]

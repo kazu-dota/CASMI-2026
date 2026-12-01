@@ -23,6 +23,8 @@ pipeline's pool (casmi26-v2-pool/pool_meta.parquet) + natural_products.parquet, 
 by InChIKey14, masses recomputed from formulas. The source of a structure is deliberately
 not stored (see the ranker contract in cv_suite).
 
+cv_dir/pool_mkeys.parquet maps every pool key14 to its metric key (pool-absent scenario).
+
 Outputs (cv_dir/sets/): <set>_queries.parquet in the test.parquet schema (+ row_id,
 query_lib, inchikey14, mkey), and <set>_truth.csv (id, answer).
 
@@ -74,6 +76,31 @@ def metric_keys(meta: pd.DataFrame, cv_dir: Path) -> pd.Series:
         table["mkey"] = table.mkey.fillna(table.inchikey14)  # unparsable -> raw key
         table.to_parquet(path, index=False)
     return meta.inchikey14.map(dict(zip(table.inchikey14, table.mkey, strict=True)))
+
+
+def pool_metric_keys(
+    pool: pd.DataFrame, meta: pd.DataFrame, answer_mkeys: set[str], cv_dir: Path
+) -> pd.DataFrame:
+    """key14 -> mkey for pool structures (cached in cv_dir/pool_mkeys.parquet).
+
+    Only aliases of CV answers matter (pool-absent drops them), and a tautomer alias has the
+    answer's formula, hence exactly its mass. So external structures are canonicalised only
+    when their mass equals some answer's mass; every other structure keeps its own key14.
+    """
+    path = cv_dir / "pool_mkeys.parquet"
+    if path.exists():
+        return pd.read_parquet(path)
+    known = dict(zip(meta.inchikey14, meta.mkey, strict=True))
+    ans_keys = meta.inchikey14[meta.mkey.isin(answer_mkeys)].unique()
+    ans_mass = np.unique(np.round(pool.mass[pool.key14.isin(ans_keys)].values, 5))
+    same_mass = np.isin(np.round(pool.mass.values, 5), ans_mass)
+    todo = pool[same_mass & ~pool.key14.isin(known)]
+    print(f"[cv_data] computing metric keys for {len(todo)} external same-mass structures ...")
+    ext = dict(zip(todo.key14, inchikey14_many(todo.smiles.tolist()), strict=True))
+    out = pd.DataFrame({"key14": pool.key14.values})
+    out["mkey"] = [known.get(k) or ext.get(k) or k for k in out.key14]
+    out.to_parquet(path, index=False)
+    return out
 
 
 def select_sets(meta: pd.DataFrame) -> dict[str, pd.DataFrame]:
@@ -195,7 +222,9 @@ def main(argv: list[str] | None = None) -> int:
     pool = build_pool(meta, args.ext or args.data / "ext")
     pool.to_parquet(args.out / "pool.parquet", index=False)
     print(f"[cv_data] pool: {len(pool)} structures")
-    write_sets(train, meta, select_sets(meta), args.out)
+    sets = select_sets(meta)
+    write_sets(train, meta, sets, args.out)
+    pool_metric_keys(pool, meta, set().union(*(set(s.mkey) for s in sets.values())), args.out)
     return 0
 
 
