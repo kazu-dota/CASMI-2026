@@ -1,0 +1,18 @@
+{
+  "exp_id": "31-parent512-icegl",
+  "metric": "mrr@25",
+  "higher_is_better": true,
+  "cv": 0.8385449217449219,
+  "scores": {
+    "mrr@25": 0.8385449217449219,
+    "n": 250.0,
+    "n_missing": 0.0,
+    "hit@1": 0.736,
+    "hit@5": 0.948,
+    "hit@10": 0.952,
+    "hit@25": 1.0
+  },
+  "git_sha": "afeddc7ae48a30c336d1da890c7bbe027bcf2cd7",
+  "created_at": "2026-12-01T20:39:10+00:00",
+  "note": "val_np pipeline-CV of the unchanged 0.512 base (baseline-v0). Contaminated: the public scorers were trained on val_np (Issue #29), so this number is NOT evidence for the change. The change is judged by isomer_signal.json (signal strength with the contaminated order removed) and the Kaggle LB."
+}

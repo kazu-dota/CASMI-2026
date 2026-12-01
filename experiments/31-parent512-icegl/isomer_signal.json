@@ -1,0 +1,66 @@
+{
+ "base": "submission_before_vt.csv",
+ "cv_dir": "/kaggle/input/notebooks/kazu02/casmi26-pipeline-cv/cv_out",
+ "nlc": {
+  "molecules": 63,
+  "all_tied": 2,
+  "pairwise_win": 0.8639455782312925,
+  "pairs": 441,
+  "truth_top": 0,
+  "truth_top_or_tied": 35,
+  "expected_top_after_tie_break": 2.6459620013479883,
+  "random_expected_top": 2.667294646395468
+ },
+ "nlc_shuffled_dmrr": {
+  "mean": 0.008438566066028913,
+  "sd": 0.0029519573397658832,
+  "reps": 20
+ },
+ "iceberg": {
+  "molecules": 216,
+  "all_tied": 0,
+  "pairwise_win": 0.8454178184137784,
+  "pairs": "4703",
+  "truth_top": "85",
+  "truth_top_or_tied": "85",
+  "expected_top_after_tie_break": 85.0,
+  "random_expected_top": 11.360544506943038
+ },
+ "iceberg_shuffled_dmrr": {
+  "mean": 0.322119618231001,
+  "sd": 0.012307316114239623,
+  "reps": 20
+ },
+ "glacier": {
+  "molecules": 216,
+  "all_tied": 0,
+  "pairwise_win": 0.8377631299170742,
+  "pairs": "4703",
+  "truth_top": "84",
+  "truth_top_or_tied": "84",
+  "expected_top_after_tie_break": 84.0,
+  "random_expected_top": 11.360544506943038
+ },
+ "glacier_shuffled_dmrr": {
+  "mean": 0.3253958417210958,
+  "sd": 0.012307316114239629,
+  "reps": 20
+ },
+ "ice_gl": {
+  "molecules": 216,
+  "all_tied": 0,
+  "pairwise_win": 0.8583882628109717,
+  "pairs": "4703",
+  "truth_top": "101",
+  "truth_top_or_tied": "101",
+  "expected_top_after_tie_break": 101.0,
+  "random_expected_top": 11.360544506943038
+ },
+ "ice_gl_shuffled_dmrr": {
+  "mean": 0.37566552384421037,
+  "sd": 0.012307316114239634,
+  "reps": 20
+ },
+ "public_cell_on_pipeline_order_dmrr": -0.003821781376518218,
+ "seconds": 1027.8214519023895
+}
