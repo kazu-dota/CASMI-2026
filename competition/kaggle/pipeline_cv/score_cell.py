@@ -83,7 +83,8 @@ json.dump({'files': _res, 'diagnostics': _diag, 'prelude': CV_LOG,  # noqa: F821
           open(os.path.join(CV_OUT, 'metrics.json'), 'w'), indent=1, default=str)  # noqa: F821
 pd.DataFrame(_per).rename_axis('molecule_id').to_csv(os.path.join(CV_OUT, 'ranks.csv'))  # noqa: F821
 for _p in glob.glob('/kaggle/working/*.csv') + glob.glob('/kaggle/working/*.json') + [
-        _ev, '/kaggle/working/neural_candidate_features.parquet', '/kaggle/working/effective_query_spectra.parquet']:
+        _ev, '/kaggle/working/neural_candidate_features.parquet', '/kaggle/working/effective_query_spectra.parquet',
+        os.path.join(CV_COMP, 'test.parquet')]:  # noqa: F821
     if os.path.isfile(_p) and os.path.getsize(_p) < (500 << 20):
         shutil.copy2(_p, os.path.join(CV_OUT, os.path.basename(_p)))  # noqa: F821
 print('[cv] done', json.dumps(_diag), flush=True)
