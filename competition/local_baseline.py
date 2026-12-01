@@ -75,8 +75,8 @@ class AnalogRanker:
         lo, hi = np.searchsorted(self.pool_mass, [mass - tol, mass + tol])
         return self.pool_key[lo:hi], np.abs(self.pool_mass[lo:hi] - mass) / mass * 1e6
 
-    def neighbours(self, queries: pd.DataFrame, scenarios: list[str], policy):
-        """Yield (scenario, query index, neighbour keys, sims)."""
+    def cosine_rows(self, queries: pd.DataFrame, scenarios: list[str], policy, k: int):
+        """Yield (scenario, query index, global row ids, cosine sims) of the top-k neighbours."""
         for md, qdf in queries.groupby("ionization_mode"):
             if md not in self.mats:
                 continue
@@ -89,11 +89,15 @@ class AnalogRanker:
                         s = sims[:, j].copy()
                         masked = self.local[md][policy.rows_to_mask(row.mkey, row.query_lib, sc)]
                         s[masked[masked >= 0]] = 0.0
-                        k = min(self.K, len(s) - 1)
-                        top = np.argpartition(-s, k)[:k]
+                        kk = min(k, len(s) - 1)
+                        top = np.argpartition(-s, kk)[:kk]
                         top = top[s[top] > 0]
-                        keys = self.row_key[self.mode_rows[md][top]]
-                        yield sc, qi, keys, s[top]
+                        yield sc, qi, self.mode_rows[md][top], s[top]
+
+    def neighbours(self, queries: pd.DataFrame, scenarios: list[str], policy):
+        """Yield (scenario, query index, neighbour keys, sims)."""
+        for sc, qi, rows, sims in self.cosine_rows(queries, scenarios, policy, self.K):
+            yield sc, qi, self.row_key[rows], sims
 
     # --- ranking -------------------------------------------------------------------------
 
