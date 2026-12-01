@@ -1,0 +1,33 @@
+{
+  "exp_id": "9-rank12-gate",
+  "metric": "mrr@25",
+  "higher_is_better": true,
+  "cv": 0.6535982515167754,
+  "scores": {
+    "pseudo/auc_raw": 0.8733786425017769,
+    "pseudo/auc_norm": 0.8736382262793178,
+    "val_big/lib-absent/auc_min_check": 0.8723853837616324,
+    "gate/oof_auc": 0.9110883204633203,
+    "gate/threshold": 0.5,
+    "gate/tanimoto_bound": 0.9,
+    "val_big/lib-present/swaps": 150.0,
+    "val_big/lib-present/precision": 0.927710843373494,
+    "val_big/lib-present/delta_mrr": 0.011833333333333333,
+    "val_big/lib-present/delta_sigma": 0.0014947010864309219,
+    "val_big/lib-absent/swaps": 150.0,
+    "val_big/lib-absent/precision": 0.9761904761904762,
+    "val_big/lib-absent/delta_mrr": 0.013333333333333334,
+    "val_big/lib-absent/delta_sigma": 0.0015162856605681018,
+    "val_np/lib-present/swaps": 12.0,
+    "val_np/lib-present/precision": 0.18181818181818182,
+    "val_np/lib-present/delta_mrr": -0.014,
+    "val_np/lib-present/delta_sigma": 0.006525428120820886,
+    "val_np/lib-absent/swaps": 12.0,
+    "val_np/lib-absent/precision": 0.3333333333333333,
+    "val_np/lib-absent/delta_mrr": -0.002,
+    "val_np/lib-absent/delta_sigma": 0.0035183122999529193
+  },
+  "git_sha": "c8d6bf13a0d7ee75973df7ed9e88c4abe2818acc",
+  "created_at": "2026-12-01T00:41:42+00:00",
+  "note": "cv = PR #16 baseline cv + gate delta (val_big mean of scenarios)"
+}
