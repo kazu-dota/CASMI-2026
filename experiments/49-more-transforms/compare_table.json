@@ -1,0 +1,138 @@
+{
+ "n": 250,
+ "new": {
+  "recall_all": 0.724,
+  "recall_written": 0.72,
+  "recall_fwd": 0.692,
+  "median_candidates": 57.5,
+  "median_parents": 217.0,
+  "arms": {
+   "ps": {
+    "mrr": 0.42946092240923067,
+    "hit1": 0.3536160173160173
+   },
+   "fwd": {
+    "mrr": 0.4943217815191345,
+    "hit1": 0.42033333333333334
+   },
+   "ps_fwd": {
+    "mrr": 0.5020313369963371,
+    "hit1": 0.4483333333333333
+   }
+  }
+ },
+ "old": {
+  "recall_all": 0.688,
+  "recall_written": 0.68,
+  "recall_fwd": 0.644,
+  "median_candidates": 74.5,
+  "median_parents": 105.5,
+  "arms": {
+   "ps": {
+    "mrr": 0.37873387857347884,
+    "hit1": 0.3083511671335201
+   },
+   "fwd": {
+    "mrr": 0.45140548154496735,
+    "hit1": 0.38423809523809527
+   },
+   "ps_fwd": {
+    "mrr": 0.4547635896950247,
+    "hit1": 0.40423809523809523
+   }
+  }
+ },
+ "diff_ps": {
+  "diff": 0.050727043835751835,
+  "lo": 0.023908334751744875,
+  "hi": 0.08159116159874161
+ },
+ "diff_ps_hit1": {
+  "diff": 0.04526485018249724,
+  "lo": 0.012779065868771755,
+  "hi": 0.08001724853577795
+ },
+ "diff_fwd": {
+  "diff": 0.042916299974167064,
+  "lo": 0.016436126228202605,
+  "hi": 0.07241469629492392
+ },
+ "diff_fwd_hit1": {
+  "diff": 0.0360952380952381,
+  "lo": 0.004857142857142858,
+  "hi": 0.06952380952380952
+ },
+ "diff_ps_fwd": {
+  "diff": 0.04726774730131234,
+  "lo": 0.019622350860286856,
+  "hi": 0.07785441692458119
+ },
+ "diff_ps_fwd_hit1": {
+  "diff": 0.0440952380952381,
+  "lo": 0.010761904761904762,
+  "hi": 0.078
+ },
+ "gained_in_all": 11,
+ "lost_in_all": 2,
+ "gained_in_fwd": 15,
+ "lost_in_fwd": 3,
+ "answer_transform": {
+  "dehydroxyl": 38,
+  "O_demethyl": 17,
+  "O_methyl": 13,
+  "ar_hydroxyl": 13,
+  "al_hydroxyl": 12,
+  "hydrogenation": 10,
+  "dehydrogenation": 8,
+  "de_acetyl": 7,
+  "O_hexose": 6,
+  "de_hexose": 5,
+  "ar_methoxyl": 5,
+  "N_methyl": 5,
+  "N_demethyl": 4,
+  "hydration": 4,
+  "O_acetyl": 3,
+  "de_ar_methoxyl": 3,
+  "de_pentose": 3,
+  "decarboxyl": 3,
+  "ketone_reduction": 3,
+  "de_galloyl": 3,
+  "de_caffeoyl": 2,
+  "dehydration": 2,
+  "O_deoxyhexose": 2,
+  "alcohol_oxidation": 2,
+  "O_coumaroyl": 1,
+  "de_C_prenyl": 1,
+  "C_prenyl": 1,
+  "O_pentose": 1,
+  "de_glucuronide": 1,
+  "O_galloyl": 1,
+  "epoxidation": 1
+ },
+ "top1_by_cos": {
+  "(-1.0, 0.3]": {
+   "n": 22,
+   "hit": 0.045454545454545456
+  },
+  "(0.3, 0.5]": {
+   "n": 21,
+   "hit": 0.23809523809523808
+  },
+  "(0.5, 0.7]": {
+   "n": 58,
+   "hit": 0.46551724137931033
+  },
+  "(0.7, 0.8]": {
+   "n": 68,
+   "hit": 0.4852941176470588
+  },
+  "(0.8, 0.9]": {
+   "n": 62,
+   "hit": 0.5967741935483871
+  },
+  "(0.9, 1.01]": {
+   "n": 17,
+   "hit": 0.5294117647058824
+  }
+ }
+}

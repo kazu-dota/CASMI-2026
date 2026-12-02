@@ -1,0 +1,18 @@
+{
+  "exp_id": "49-more-transforms",
+  "metric": "mrr@25",
+  "higher_is_better": true,
+  "cv": 0.5058567254967256,
+  "scores": {
+    "mrr@25": 0.5058567254967256,
+    "n": 250.0,
+    "n_missing": 0.0,
+    "hit@1": 0.448,
+    "hit@5": 0.572,
+    "hit@10": 0.656,
+    "hit@25": 0.688
+  },
+  "git_sha": "2b50777b8394da5a1e2c91615b3ced6c24d4905f",
+  "created_at": "2026-12-02T18:41:44+00:00",
+  "note": ""
+}
