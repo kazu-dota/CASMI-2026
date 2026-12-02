@@ -1,0 +1,18 @@
+{
+  "exp_id": "43-icegl-vt-channel",
+  "metric": "mrr@25",
+  "higher_is_better": true,
+  "cv": 0.4579962699838861,
+  "scores": {
+    "mrr@25": 0.4579962699838861,
+    "n": 250.0,
+    "n_missing": 0.0,
+    "hit@1": 0.404,
+    "hit@5": 0.528,
+    "hit@10": 0.596,
+    "hit@25": 0.64
+  },
+  "git_sha": "1a4a95592222a3dfd24f02fd803366488819aaa5",
+  "created_at": "2026-12-02T14:17:37+00:00",
+  "note": "open scenario (answer's own structure never a parent), val_np 250: own virtual natural-product channel = one-step derivatives (25 reaction SMARTS) of the first 40 library parents by modified cosine; first 30 candidates re-ranked by z(parent cosine) + mean z(ICEBERG, GLACIER), weights fixed before the run. Parent-cosine order alone: see README (0.379). Channel alone, not merged with the pipeline."
+}
