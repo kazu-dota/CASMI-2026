@@ -1,0 +1,18 @@
+{
+  "exp_id": "33-promotion-veto",
+  "metric": "mrr@25",
+  "higher_is_better": true,
+  "cv": 0.9182428571428571,
+  "scores": {
+    "mrr@25": 0.9182428571428571,
+    "n": 250.0,
+    "n_missing": 0.0,
+    "hit@1": 0.872,
+    "hit@5": 0.968,
+    "hit@10": 0.984,
+    "hit@25": 0.984
+  },
+  "git_sha": "afeddc7ae48a30c336d1da890c7bbe027bcf2cd7",
+  "created_at": "2026-12-02T00:05:56+00:00",
+  "note": "closed scenario only (library intact): overlay library ranking with the ICE+GL veto at tau=1.5 (vetoed P moved to rank 2, best same-formula alternative to rank 1). Same ranking without the veto: see noveto in README. This number only shows the cost of the veto on Class 1 molecules; the gain is on Class 2/3 (open scenario) and is reported in veto_table.json. Inputs are leak-free (rule-based library match + forward models not trained on competition data)."
+}

@@ -1,0 +1,289 @@
+{
+ "n_molecules": 250,
+ "thresholds": {
+  "0.8": {
+   "0.0": {
+    "closed": {
+     "promoted": 205,
+     "promoted_right": 186,
+     "scored": 185,
+     "vetoed": 95,
+     "vetoed_right": 83,
+     "vetoed_wrong": 12,
+     "vetoed_wrong_alt_is_truth": 5
+    },
+    "open": {
+     "promoted": 86,
+     "promoted_right": 0,
+     "scored": 67,
+     "vetoed": 54,
+     "vetoed_right": 0,
+     "vetoed_wrong": 54,
+     "vetoed_wrong_alt_is_truth": 27
+    }
+   },
+   "0.25": {
+    "closed": {
+     "promoted": 205,
+     "promoted_right": 186,
+     "scored": 185,
+     "vetoed": 46,
+     "vetoed_right": 37,
+     "vetoed_wrong": 9,
+     "vetoed_wrong_alt_is_truth": 3
+    },
+    "open": {
+     "promoted": 86,
+     "promoted_right": 0,
+     "scored": 67,
+     "vetoed": 40,
+     "vetoed_right": 0,
+     "vetoed_wrong": 40,
+     "vetoed_wrong_alt_is_truth": 18
+    }
+   },
+   "0.5": {
+    "closed": {
+     "promoted": 205,
+     "promoted_right": 186,
+     "scored": 185,
+     "vetoed": 34,
+     "vetoed_right": 26,
+     "vetoed_wrong": 8,
+     "vetoed_wrong_alt_is_truth": 3
+    },
+    "open": {
+     "promoted": 86,
+     "promoted_right": 0,
+     "scored": 67,
+     "vetoed": 30,
+     "vetoed_right": 0,
+     "vetoed_wrong": 30,
+     "vetoed_wrong_alt_is_truth": 13
+    }
+   },
+   "0.75": {
+    "closed": {
+     "promoted": 205,
+     "promoted_right": 186,
+     "scored": 185,
+     "vetoed": 25,
+     "vetoed_right": 19,
+     "vetoed_wrong": 6,
+     "vetoed_wrong_alt_is_truth": 2
+    },
+    "open": {
+     "promoted": 86,
+     "promoted_right": 0,
+     "scored": 67,
+     "vetoed": 24,
+     "vetoed_right": 0,
+     "vetoed_wrong": 24,
+     "vetoed_wrong_alt_is_truth": 11
+    }
+   },
+   "1.0": {
+    "closed": {
+     "promoted": 205,
+     "promoted_right": 186,
+     "scored": 185,
+     "vetoed": 13,
+     "vetoed_right": 10,
+     "vetoed_wrong": 3,
+     "vetoed_wrong_alt_is_truth": 1
+    },
+    "open": {
+     "promoted": 86,
+     "promoted_right": 0,
+     "scored": 67,
+     "vetoed": 15,
+     "vetoed_right": 0,
+     "vetoed_wrong": 15,
+     "vetoed_wrong_alt_is_truth": 5
+    }
+   },
+   "1.5": {
+    "closed": {
+     "promoted": 205,
+     "promoted_right": 186,
+     "scored": 185,
+     "vetoed": 4,
+     "vetoed_right": 2,
+     "vetoed_wrong": 2,
+     "vetoed_wrong_alt_is_truth": 1
+    },
+    "open": {
+     "promoted": 86,
+     "promoted_right": 0,
+     "scored": 67,
+     "vetoed": 10,
+     "vetoed_right": 0,
+     "vetoed_wrong": 10,
+     "vetoed_wrong_alt_is_truth": 4
+    }
+   },
+   "2.0": {
+    "closed": {
+     "promoted": 205,
+     "promoted_right": 186,
+     "scored": 185,
+     "vetoed": 1,
+     "vetoed_right": 1,
+     "vetoed_wrong": 0,
+     "vetoed_wrong_alt_is_truth": 0
+    },
+    "open": {
+     "promoted": 86,
+     "promoted_right": 0,
+     "scored": 67,
+     "vetoed": 7,
+     "vetoed_right": 0,
+     "vetoed_wrong": 7,
+     "vetoed_wrong_alt_is_truth": 2
+    }
+   }
+  },
+  "0.72": {
+   "0.0": {
+    "closed": {
+     "promoted": 231,
+     "promoted_right": 207,
+     "scored": 203,
+     "vetoed": 108,
+     "vetoed_right": 93,
+     "vetoed_wrong": 15,
+     "vetoed_wrong_alt_is_truth": 5
+    },
+    "open": {
+     "promoted": 117,
+     "promoted_right": 0,
+     "scored": 89,
+     "vetoed": 75,
+     "vetoed_right": 0,
+     "vetoed_wrong": 75,
+     "vetoed_wrong_alt_is_truth": 36
+    }
+   },
+   "0.25": {
+    "closed": {
+     "promoted": 231,
+     "promoted_right": 207,
+     "scored": 203,
+     "vetoed": 55,
+     "vetoed_right": 43,
+     "vetoed_wrong": 12,
+     "vetoed_wrong_alt_is_truth": 3
+    },
+    "open": {
+     "promoted": 117,
+     "promoted_right": 0,
+     "scored": 89,
+     "vetoed": 60,
+     "vetoed_right": 0,
+     "vetoed_wrong": 60,
+     "vetoed_wrong_alt_is_truth": 27
+    }
+   },
+   "0.5": {
+    "closed": {
+     "promoted": 231,
+     "promoted_right": 207,
+     "scored": 203,
+     "vetoed": 40,
+     "vetoed_right": 29,
+     "vetoed_wrong": 11,
+     "vetoed_wrong_alt_is_truth": 3
+    },
+    "open": {
+     "promoted": 117,
+     "promoted_right": 0,
+     "scored": 89,
+     "vetoed": 48,
+     "vetoed_right": 0,
+     "vetoed_wrong": 48,
+     "vetoed_wrong_alt_is_truth": 22
+    }
+   },
+   "0.75": {
+    "closed": {
+     "promoted": 231,
+     "promoted_right": 207,
+     "scored": 203,
+     "vetoed": 31,
+     "vetoed_right": 22,
+     "vetoed_wrong": 9,
+     "vetoed_wrong_alt_is_truth": 2
+    },
+    "open": {
+     "promoted": 117,
+     "promoted_right": 0,
+     "scored": 89,
+     "vetoed": 41,
+     "vetoed_right": 0,
+     "vetoed_wrong": 41,
+     "vetoed_wrong_alt_is_truth": 20
+    }
+   },
+   "1.0": {
+    "closed": {
+     "promoted": 231,
+     "promoted_right": 207,
+     "scored": 203,
+     "vetoed": 18,
+     "vetoed_right": 13,
+     "vetoed_wrong": 5,
+     "vetoed_wrong_alt_is_truth": 1
+    },
+    "open": {
+     "promoted": 117,
+     "promoted_right": 0,
+     "scored": 89,
+     "vetoed": 30,
+     "vetoed_right": 0,
+     "vetoed_wrong": 30,
+     "vetoed_wrong_alt_is_truth": 13
+    }
+   },
+   "1.5": {
+    "closed": {
+     "promoted": 231,
+     "promoted_right": 207,
+     "scored": 203,
+     "vetoed": 8,
+     "vetoed_right": 4,
+     "vetoed_wrong": 4,
+     "vetoed_wrong_alt_is_truth": 1
+    },
+    "open": {
+     "promoted": 117,
+     "promoted_right": 0,
+     "scored": 89,
+     "vetoed": 21,
+     "vetoed_right": 0,
+     "vetoed_wrong": 21,
+     "vetoed_wrong_alt_is_truth": 10
+    }
+   },
+   "2.0": {
+    "closed": {
+     "promoted": 231,
+     "promoted_right": 207,
+     "scored": 203,
+     "vetoed": 4,
+     "vetoed_right": 2,
+     "vetoed_wrong": 2,
+     "vetoed_wrong_alt_is_truth": 0
+    },
+    "open": {
+     "promoted": 117,
+     "promoted_right": 0,
+     "scored": 89,
+     "vetoed": 13,
+     "vetoed_right": 0,
+     "vetoed_wrong": 13,
+     "vetoed_wrong_alt_is_truth": 6
+    }
+   }
+  }
+ }
+}
