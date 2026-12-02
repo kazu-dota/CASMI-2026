@@ -1,0 +1,145 @@
+{
+ "ext": {
+  "molecules": 250,
+  "reach1": 178,
+  "reach2_only": 7,
+  "reach2_only_ranks": [
+   1,
+   1,
+   5,
+   22,
+   79,
+   487,
+   1025
+  ],
+  "median_candidate_parents": 585.0,
+  "best_one_step_parent_rank_quantiles": {
+   "p25": 2.0,
+   "p50": 5.0,
+   "p75": 15.8,
+   "p90": 71.9
+  },
+  "best_one_step_parent_cos_median": 0.674,
+  "best_one_step_parent_cos_below_0.5": 55,
+  "parent_in_top_k": {
+   "1": {
+    "one_step": 39,
+    "one_or_two_step": 50
+   },
+   "3": {
+    "one_step": 71,
+    "one_or_two_step": 91
+   },
+   "5": {
+    "one_step": 97,
+    "one_or_two_step": 117
+   },
+   "8": {
+    "one_step": 114,
+    "one_or_two_step": 130
+   },
+   "20": {
+    "one_step": 136,
+    "one_or_two_step": 152
+   },
+   "50": {
+    "one_step": 151,
+    "one_or_two_step": 166
+   }
+  },
+  "generator_products_median": {
+   "1": {
+    "labelled_one_step": 1.0,
+    "labelled_two_step": 2.0,
+    "all": 4.5
+   },
+   "3": {
+    "labelled_one_step": 1.0,
+    "labelled_two_step": 6.0,
+    "all": 12.0
+   },
+   "5": {
+    "labelled_one_step": 2.0,
+    "labelled_two_step": 13.0,
+    "all": 18.0
+   },
+   "8": {
+    "labelled_one_step": 4.0,
+    "labelled_two_step": 24.0,
+    "all": 29.5
+   }
+  }
+ },
+ "ext+np": {
+  "molecules": 250,
+  "reach1": 178,
+  "reach2_only": 7,
+  "reach2_only_ranks": [
+   1,
+   1,
+   5,
+   22,
+   79,
+   487,
+   1025
+  ],
+  "median_candidate_parents": 585.0,
+  "best_one_step_parent_rank_quantiles": {
+   "p25": 2.0,
+   "p50": 5.0,
+   "p75": 15.8,
+   "p90": 71.9
+  },
+  "best_one_step_parent_cos_median": 0.674,
+  "best_one_step_parent_cos_below_0.5": 55,
+  "parent_in_top_k": {
+   "1": {
+    "one_step": 39,
+    "one_or_two_step": 50
+   },
+   "3": {
+    "one_step": 71,
+    "one_or_two_step": 91
+   },
+   "5": {
+    "one_step": 97,
+    "one_or_two_step": 117
+   },
+   "8": {
+    "one_step": 114,
+    "one_or_two_step": 130
+   },
+   "20": {
+    "one_step": 136,
+    "one_or_two_step": 152
+   },
+   "50": {
+    "one_step": 151,
+    "one_or_two_step": 166
+   }
+  },
+  "generator_products_median": {
+   "1": {
+    "labelled_one_step": 1.0,
+    "labelled_two_step": 2.0,
+    "all": 4.5
+   },
+   "3": {
+    "labelled_one_step": 1.0,
+    "labelled_two_step": 6.0,
+    "all": 12.0
+   },
+   "5": {
+    "labelled_one_step": 2.0,
+    "labelled_two_step": 13.0,
+    "all": 18.0
+   },
+   "8": {
+    "labelled_one_step": 4.0,
+    "labelled_two_step": 24.0,
+    "all": 29.5
+   }
+  }
+ },
+ "np_adds_parents": 0
+}
