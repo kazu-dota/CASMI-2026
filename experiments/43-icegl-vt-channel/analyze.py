@@ -1,16 +1,19 @@
 """Offline analysis of the own virtual natural-product channel (Issue #43), open scenario on val_np.
 
-    uv run --with rdkit python experiments/43-icegl-vt-channel/analyze.py <kernel_output_dir> <cv_out_dir> [<art>]
+    uv run --with rdkit python experiments/43-icegl-vt-channel/analyze.py KDIR CV_OUT [ART]
 
-Inputs: c2.json (candidates = one-step derivatives of library parents, ordered by the parent's modified
-cosine), fwd_scores.json (ICEBERG / GLACIER on the first KFWD candidates), cv_out/truth.csv and
-cv_out/submission.csv (the public pipeline's lists on val_np; its scorers saw val_np, so they are optimistic).
+Inputs: c2.json (candidates = one-step derivatives of library parents, ordered by the parent's
+modified cosine), fwd_scores.json (ICEBERG / GLACIER on the first KFWD candidates),
+cv_out/truth.csv and cv_out/submission.csv (the public pipeline's lists on val_np; its scorers
+saw val_np, so they are optimistic).
 
 Arms (rankings of the channel's written candidates, nothing learned, weights fixed before the run):
   ps      parent-spectrum evidence: modified cosine of the parent, then number of parents
-  fwd     mean of z(ICEBERG) and z(GLACIER) over the scored candidates, the rest after them in ps order
+  fwd     mean of z(ICEBERG) and z(GLACIER) over the scored candidates, the rest after them
+          in ps order
   ps_fwd  z(ps cosine) + mean z(ICE, GL) over the scored candidates, the rest after them
-Ties are broken by expectation. Merge probes insert the channel's first candidate into the pipeline list.
+Ties are broken by expectation. Merge probes insert the channel's first candidate into the
+pipeline list.
 """
 
 from __future__ import annotations
@@ -46,7 +49,9 @@ def rr_at(scores: np.ndarray, t: int, k: int = 25) -> float:
     """expected reciprocal rank (0 beyond rank k) of index t under random tie-breaking"""
     better = int((scores > scores[t] + 1e-9).sum())
     ties = int((np.abs(scores - scores[t]) <= 1e-9).sum())
-    return float(np.mean([1.0 / (better + j) if better + j <= k else 0.0 for j in range(1, ties + 1)]))
+    return float(
+        np.mean([1.0 / (better + j) if better + j <= k else 0.0 for j in range(1, ties + 1)])
+    )
 
 
 def hit_at(scores: np.ndarray, t: int, k: int) -> float:
@@ -83,7 +88,7 @@ def arm_scores(m: dict, f: dict | None) -> dict[str, np.ndarray]:
     if fz is None:
         out["fwd"] = out["ps_fwd"] = ps
         return out
-    tail = -1e3 - np.arange(n - k, dtype=float)  # unscored candidates keep their ps order after the scored ones
+    tail = -1e3 - np.arange(n - k, dtype=float)  # unscored: ps order, after
     out["fwd"] = np.concatenate([fz + 1e-6 * ps[:k], tail])
     out["ps_fwd"] = np.concatenate([z(ps[:k]) + fz, tail])
     return out
@@ -128,7 +133,9 @@ def paired(df: pd.DataFrame, a: str, b: str, n_boot: int = 5000) -> dict:
     d = (df[a] - df[b]).to_numpy()
     idx = RNG.integers(0, len(d), (n_boot, len(d)))
     bs = d[idx].mean(1)
-    return dict(diff=float(d.mean()), lo=float(np.quantile(bs, 0.025)), hi=float(np.quantile(bs, 0.975)))
+    return dict(
+        diff=float(d.mean()), lo=float(np.quantile(bs, 0.025)), hi=float(np.quantile(bs, 0.975))
+    )
 
 
 def mrr_list(lst: list[str], mkey: str, keyfn) -> float:
@@ -139,8 +146,9 @@ def mrr_list(lst: list[str], mkey: str, keyfn) -> float:
 
 
 def merge_probe(firsts: dict, pipe: dict, truth: dict, keyfn, arm: str) -> list[dict]:
-    """insert the channel's first candidate at rank r (if the pipeline does not hold it above r) when its
-    parent cosine >= tau; report MRR change against the pipeline list (optimistic pipeline: see module doc)"""
+    """insert the channel's first candidate at rank r (if the pipeline does not hold it above r)
+    when its parent cosine >= tau; report MRR change against the pipeline list (optimistic
+    pipeline: see module doc)"""
     out = []
     base = np.array([mrr_list(pipe.get(mid, []), truth[mid][0], keyfn) for mid in truth])
     for r in (1, 2, 3):
@@ -164,14 +172,24 @@ def merge_probe(firsts: dict, pipe: dict, truth: dict, keyfn, arm: str) -> list[
             idx = RNG.integers(0, len(d), (2000, len(d)))
             bs = d[idx].mean(1)
             out.append(
-                dict(rank=r, tau=tau, inserted=n_ins, new_hits=int(n_new_hit), mrr=float(vals.mean()),
-                     diff=float(d.mean()), lo=float(np.quantile(bs, 0.025)), hi=float(np.quantile(bs, 0.975)))
+                dict(
+                    rank=r,
+                    tau=tau,
+                    inserted=n_ins,
+                    new_hits=int(n_new_hit),
+                    mrr=float(vals.mean()),
+                    diff=float(d.mean()),
+                    lo=float(np.quantile(bs, 0.025)),
+                    hi=float(np.quantile(bs, 0.975)),
+                )
             )
     out.insert(0, dict(rank=0, tau=None, mrr=float(base.mean())))
     return out
 
 
-def write_harness(firsts_all: dict, c2: dict, fwd: dict, truth: dict, smiles: dict, art: Path) -> None:
+def write_harness(
+    firsts_all: dict, c2: dict, fwd: dict, truth: dict, smiles: dict, art: Path
+) -> None:
     art.mkdir(parents=True, exist_ok=True)
     with (art / "truth.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
@@ -197,7 +215,9 @@ def main(kdir: Path, cv: Path, art: Path | None) -> dict:
     fp = kdir / "fwd_scores.json"
     fwd = json.loads(fp.read_text(encoding="utf-8")) if fp.exists() else {}
     tr = pd.read_csv(cv / "truth.csv", dtype=str)
-    truth = {r.molecule_id: (r.mkey, std_key(r.normalized_smiles)) for r in tr.itertuples(index=False)}
+    truth = {
+        r.molecule_id: (r.mkey, std_key(r.normalized_smiles)) for r in tr.itertuples(index=False)
+    }
     smiles = dict(zip(tr.molecule_id, tr.normalized_smiles, strict=True))
     df, firsts = evaluate(c2, fwd, truth)
     res = dict(
@@ -208,8 +228,14 @@ def main(kdir: Path, cv: Path, art: Path | None) -> dict:
         median_candidates=float(df.n_cands.median()),
         median_parents=float(df.n_parents.median()),
         fwd_molecules=len(fwd),
-        arms={a: dict(mrr=float(df[a].mean()), hit1=float(df[a + "_h1"].mean()), hit3=float(df[a + "_h3"].mean()))
-              for a in ARMS},
+        arms={
+            a: dict(
+                mrr=float(df[a].mean()),
+                hit1=float(df[a + "_h1"].mean()),
+                hit3=float(df[a + "_h3"].mean()),
+            )
+            for a in ARMS
+        },
         diff_ps_fwd_vs_ps=paired(df, "ps_fwd", "ps"),
         diff_fwd_vs_ps=paired(df, "fwd", "ps"),
         within_fwd=dict(
@@ -227,7 +253,11 @@ def main(kdir: Path, cv: Path, art: Path | None) -> dict:
 
             m = Chem.MolFromSmiles(s)
             try:
-                _k[s] = Chem.MolToInchiKey(rdMolStandardize.TautomerEnumerator().Canonicalize(m))[:14] if m else None
+                _k[s] = (
+                    Chem.MolToInchiKey(rdMolStandardize.TautomerEnumerator().Canonicalize(m))[:14]
+                    if m
+                    else None
+                )
             except Exception:  # noqa: BLE001
                 _k[s] = None
         return _k[s]
