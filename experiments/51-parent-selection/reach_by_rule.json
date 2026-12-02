@@ -1,0 +1,250 @@
+{
+ "candidates_median": {
+  "np": 94.0,
+  "pseudo": 64.0
+ },
+ "np": {
+  "mc (baseline)": {
+   "top1": 68,
+   "top3": 115,
+   "top5": 128,
+   "top10": 148,
+   "reachable": 178,
+   "mrr_reachable": 0.538,
+   "median_rank": 2.0
+  },
+  "cos0": {
+   "top1": 68,
+   "top3": 106,
+   "top5": 123,
+   "top10": 147,
+   "reachable": 178,
+   "mrr_reachable": 0.5199,
+   "median_rank": 3.0
+  },
+  "frag": {
+   "top1": 24,
+   "top3": 58,
+   "top5": 74,
+   "top10": 100,
+   "reachable": 178,
+   "mrr_reachable": 0.2772,
+   "median_rank": 9.0
+  },
+  "frag_adj": {
+   "top1": 30,
+   "top3": 51,
+   "top5": 73,
+   "top10": 99,
+   "reachable": 178,
+   "mrr_reachable": 0.2857,
+   "median_rank": 9.0
+  },
+  "cons": {
+   "top1": 63,
+   "top3": 90,
+   "top5": 108,
+   "top10": 129,
+   "reachable": 178,
+   "mrr_reachable": 0.4756,
+   "median_rank": 3.0
+  },
+  "prior": {
+   "top1": 10,
+   "top3": 16,
+   "top5": 32,
+   "top10": 59,
+   "reachable": 178,
+   "mrr_reachable": 0.1348,
+   "median_rank": 18.5
+  },
+  "mc+frag_adj": {
+   "top1": 42,
+   "top3": 96,
+   "top5": 114,
+   "top10": 139,
+   "reachable": 178,
+   "mrr_reachable": 0.4198,
+   "median_rank": 3.0
+  },
+  "mc+cons": {
+   "top1": 60,
+   "top3": 100,
+   "top5": 120,
+   "top10": 142,
+   "reachable": 178,
+   "mrr_reachable": 0.4819,
+   "median_rank": 3.0
+  },
+  "mc+prior": {
+   "top1": 37,
+   "top3": 80,
+   "top5": 99,
+   "top10": 120,
+   "reachable": 178,
+   "mrr_reachable": 0.3633,
+   "median_rank": 4.0
+  },
+  "mc+frag_adj+cons": {
+   "top1": 57,
+   "top3": 106,
+   "top5": 124,
+   "top10": 146,
+   "reachable": 178,
+   "mrr_reachable": 0.4885,
+   "median_rank": 3.0
+  },
+  "mc+frag_adj+cons+prior": {
+   "top1": 57,
+   "top3": 111,
+   "top5": 123,
+   "top10": 150,
+   "reachable": 178,
+   "mrr_reachable": 0.4934,
+   "median_rank": 3.0
+  },
+  "lr (fit on pseudo)": {
+   "top1": 71,
+   "top3": 119,
+   "top5": 132,
+   "top10": 151,
+   "reachable": 178,
+   "mrr_reachable": 0.5598,
+   "median_rank": 2.0
+  }
+ },
+ "pseudo_2fold": {
+  "mc (baseline)": {
+   "top1": 23,
+   "top3": 44,
+   "top5": 51,
+   "top10": 61,
+   "reachable": 78,
+   "mrr_reachable": 0.4539,
+   "median_rank": 3.0
+  },
+  "cos0": {
+   "top1": 22,
+   "top3": 44,
+   "top5": 52,
+   "top10": 58,
+   "reachable": 78,
+   "mrr_reachable": 0.4509,
+   "median_rank": 3.0
+  },
+  "frag": {
+   "top1": 15,
+   "top3": 36,
+   "top5": 46,
+   "top10": 55,
+   "reachable": 78,
+   "mrr_reachable": 0.3618,
+   "median_rank": 4.0
+  },
+  "frag_adj": {
+   "top1": 19,
+   "top3": 29,
+   "top5": 36,
+   "top10": 52,
+   "reachable": 78,
+   "mrr_reachable": 0.3648,
+   "median_rank": 6.0
+  },
+  "cons": {
+   "top1": 14,
+   "top3": 33,
+   "top5": 44,
+   "top10": 57,
+   "reachable": 78,
+   "mrr_reachable": 0.3497,
+   "median_rank": 4.0
+  },
+  "prior": {
+   "top1": 12,
+   "top3": 28,
+   "top5": 37,
+   "top10": 48,
+   "reachable": 78,
+   "mrr_reachable": 0.3119,
+   "median_rank": 6.0
+  },
+  "mc+frag_adj": {
+   "top1": 25,
+   "top3": 38,
+   "top5": 47,
+   "top10": 58,
+   "reachable": 78,
+   "mrr_reachable": 0.4593,
+   "median_rank": 4.0
+  },
+  "mc+cons": {
+   "top1": 21,
+   "top3": 42,
+   "top5": 50,
+   "top10": 60,
+   "reachable": 78,
+   "mrr_reachable": 0.4276,
+   "median_rank": 3.0
+  },
+  "mc+prior": {
+   "top1": 20,
+   "top3": 42,
+   "top5": 52,
+   "top10": 63,
+   "reachable": 78,
+   "mrr_reachable": 0.4321,
+   "median_rank": 3.0
+  },
+  "mc+frag_adj+cons": {
+   "top1": 18,
+   "top3": 41,
+   "top5": 49,
+   "top10": 61,
+   "reachable": 78,
+   "mrr_reachable": 0.4135,
+   "median_rank": 3.0
+  },
+  "mc+frag_adj+cons+prior": {
+   "top1": 24,
+   "top3": 50,
+   "top5": 56,
+   "top10": 64,
+   "reachable": 78,
+   "mrr_reachable": 0.4967,
+   "median_rank": 2.0
+  },
+  "lr (fit on pseudo)": {
+   "top1": 31,
+   "top3": 56,
+   "top5": 63,
+   "top10": 68,
+   "reachable": 78,
+   "mrr_reachable": 0.5758,
+   "median_rank": 2.0
+  }
+ },
+ "lr_coef": {
+  "mc": -0.812,
+  "mc_n": 0.814,
+  "mc_shift_n": -0.406,
+  "cos0": 0.672,
+  "frag": 0.296,
+  "frag_adj": 0.242,
+  "cons": 1.586,
+  "prior": 3.726,
+  "has_spec": 1.306,
+  "mc_raw": 3.777,
+  "frag_adj_raw": 1.779,
+  "bias": -6.06
+ },
+ "prior_top": {
+  "dehydrogenation": 1.0092822774616348,
+  "alcohol_oxidation": 1.0092822774616348,
+  "hydrogenation": 0.847913353292278,
+  "O_hexose": 0.5244151649507823,
+  "ar_hydroxyl": 0.43192068993173127,
+  "al_hydroxyl": 0.43192068993173127,
+  "dehydroxyl": 0.31183957990909544,
+  "de_hexose": 0.12287593220122035
+ }
+}

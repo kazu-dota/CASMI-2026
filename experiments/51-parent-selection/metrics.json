@@ -1,0 +1,18 @@
+{
+  "exp_id": "51-parent-selection",
+  "metric": "mrr@25",
+  "higher_is_better": true,
+  "cv": 0.2743777070882335,
+  "scores": {
+    "mrr@25": 0.2743777070882335,
+    "n": 250.0,
+    "n_missing": 11.0,
+    "hit@1": 0.192,
+    "hit@5": 0.404,
+    "hit@10": 0.468,
+    "hit@25": 0.516
+  },
+  "git_sha": "048827743434c7266075d39987781091369d7056",
+  "created_at": "2026-12-02T22:18:21+00:00",
+  "note": "generator only: one-step products of the top-5 parents chosen by the logistic rule fitted on library pseudo-queries (not val_np)"
+}
