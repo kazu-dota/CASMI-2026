@@ -1,4 +1,8 @@
-"""Promotion classifier: train on enveda-180 matches, evaluate on val_np (Issue #37).
+"""Promotion classifier on library-match features (Issue #37).
+
+Primary: trained on val_np itself with nested, molecule-grouped CV (val_np is the hidden test's
+distribution; the classifier is new, so the public stack's contamination does not apply).
+Secondary: trained on enveda-180 matches, evaluated on val_np (transfer).
 
     python experiments/37-promotion-classifier/analyze.py <kernel_output_dir> [<artifacts_dir>]
 
@@ -137,6 +141,86 @@ def size(x: dict) -> dict:
     return dict(samples=len(x["y"]), positives=int(x["y"].sum()), molecules=len(set(x["g"])))
 
 
+def subset(x: dict, idx: np.ndarray) -> dict:
+    return {k: (v[idx] if isinstance(v, np.ndarray) else [v[i] for i in idx]) for k, v in x.items()}
+
+
+def oof(kind: str, p: dict, x: dict) -> np.ndarray:
+    pr = np.zeros(len(x["y"]))
+    for a, b in GroupKFold(5).split(x["X"], x["y"], x["g"]):
+        pr[b] = fit_predict(kind, p, x["X"][a], x["y"][a], x["X"][b])
+    return pr
+
+
+def nested_cv(ev: dict, kind: str, rep: int) -> tuple[np.ndarray, np.ndarray]:
+    """Outer 5-fold over molecules (shuffled by rep); inside each training part: grid choice,
+    then the threshold whose open false-promotion count equals the rule's. -> (score, promote)."""
+    mids = np.array(sorted(set(ev["g"])))
+    perm = np.random.default_rng(rep).permutation(mids)
+    fold = dict(zip(perm, np.arange(len(mids)) % 5, strict=True))
+    f = np.array([fold[m] for m in ev["g"]])
+    score, prom = np.zeros(len(ev["y"])), np.zeros(len(ev["y"]), bool)
+    for k in range(5):
+        tr, te = subset(ev, np.flatnonzero(f != k)), np.flatnonzero(f == k)
+        ch = choose(kind, tr)
+        thr = thr_matching_rule(tr, oof(kind, ch["params"], tr))
+        score[te] = fit_predict(kind, ch["params"], tr["X"], tr["y"], ev["X"][te])
+        prom[te] = score[te] >= thr
+    return score, prom
+
+
+def counts(ev: dict, prom: np.ndarray, w: np.ndarray | None = None) -> dict:
+    w = np.ones(len(prom)) if w is None else w
+    cl, op = ev["sc"] == "closed", ev["sc"] == "open"
+    return dict(
+        closed_right=float((w * (prom & cl & ev["y"])).sum()),
+        closed_wrong=float((w * (prom & cl & ~ev["y"])).sum()),
+        open_false=float((w * (prom & op)).sum()),
+    )
+
+
+def within_np(ev: dict, reps: int = 5) -> dict:
+    """Primary: classifier trained on val_np itself (the hidden test's distribution), nested CV."""
+    rule = ev["X"][:, 0] >= RULE
+    res = {"rule": counts(ev, rule)}
+    for kind in ("logreg", "gbm"):
+        aucs, cnt, keep = [], [], None
+        for r in range(reps):
+            sc, pr = nested_cv(ev, kind, r)
+            aucs.append(roc_auc_score(ev["y"], sc))
+            cnt.append(counts(ev, pr))
+            keep = keep or (sc, pr)
+        sc, pr = keep
+        mids = np.array(sorted(set(ev["g"])))
+        rng = np.random.default_rng(1)
+        boot = {"auc": [], "closed_right": [], "open_false": []}
+        for _ in range(2000):  # molecule bootstrap of model - rule (rep 0 out-of-fold scores)
+            c = dict.fromkeys(mids, 0)
+            for m in rng.choice(mids, size=len(mids), replace=True):
+                c[m] += 1
+            w = np.array([c[m] for m in ev["g"]], float)
+            a = roc_auc_score(ev["y"], sc, sample_weight=w)
+            boot["auc"].append(a - roc_auc_score(ev["y"], ev["X"][:, 0], sample_weight=w))
+            cm, cr = counts(ev, pr, w), counts(ev, rule, w)
+            boot["closed_right"].append(cm["closed_right"] - cr["closed_right"])
+            boot["open_false"].append(cm["open_false"] - cr["open_false"])
+        res[kind] = dict(
+            auc_mean=float(np.mean(aucs)),
+            auc_reps=[float(a) for a in aucs],
+            counts_mean={k: float(np.mean([c[k] for c in cnt])) for k in cnt[0]},
+            diff_vs_rule_ci={
+                k: dict(
+                    mean=float(np.mean(v)),
+                    lo=float(np.quantile(v, 0.025)),
+                    hi=float(np.quantile(v, 0.975)),
+                )
+                for k, v in boot.items()
+            },
+        )
+        res[kind]["_decisions"] = pr
+    return res
+
+
 def main(d: Path, art: Path | None) -> dict:
     tr = samples(json.loads((d / "match_train.json").read_text(encoding="utf-8")))
     match_ev = json.loads((d / "match_eval.json").read_text(encoding="utf-8"))
@@ -186,18 +270,23 @@ def main(d: Path, art: Path | None) -> dict:
             at_rule_count=at_count(ev, s, k_rule),
             at_train_matched_threshold=dict(threshold=thr, **ops(ev, s, thr)),
         )
+    inner = within_np(ev)
+    best = max(("logreg", "gbm"), key=lambda k: inner[k]["auc_mean"])
     if art is not None:
-        write_harness(match_ev, ev, scores["gbm"], art, out["models"]["gbm"])
+        write_harness(match_ev, ev, inner[best]["_decisions"], art)
+    for k in ("logreg", "gbm"):
+        inner[k].pop("_decisions")
+    out["within_val_np_nested_cv"] = dict(best=best, **inner)
     return out
 
 
-def write_harness(match_ev: dict, ev: dict, s: np.ndarray, art: Path, res: dict) -> None:
+def write_harness(match_ev: dict, ev: dict, prom: np.ndarray, art: Path) -> None:
     """Closed scenario: library ranking; a non-promoted best structure goes to rank 2 behind a
-    placeholder (the pipeline's own rank 1 is not available leak-free). Rule and model."""
+    placeholder (the pipeline's own rank 1 is not available leak-free). Rule and model
+    (nested-CV decisions, rep 0)."""
     art.mkdir(parents=True, exist_ok=True)
-    thr = res["at_train_matched_threshold"]["threshold"]
-    trip = zip(ev["mid"], s, ev["sc"], strict=True)
-    prom_model = {m: v >= thr for m, v, c in trip if c == "closed"}
+    trip = zip(ev["mid"], prom, ev["sc"], strict=True)
+    prom_model = {m: bool(v) for m, v, c in trip if c == "closed"}
     truth, preds = [], {"rule": [], "model": []}
     for mid, m in match_ev.items():
         rows = m["closed"]

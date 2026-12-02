@@ -1,0 +1,18 @@
+{
+  "exp_id": "37-promotion-classifier",
+  "metric": "mrr@25",
+  "higher_is_better": true,
+  "cv": 0.8890380952380952,
+  "scores": {
+    "mrr@25": 0.8890380952380952,
+    "n": 250.0,
+    "n_missing": 0.0,
+    "hit@1": 0.828,
+    "hit@5": 0.964,
+    "hit@10": 0.984,
+    "hit@25": 0.984
+  },
+  "git_sha": "53ac8ad2b90d90a33d37344517b1f6729cb31a44",
+  "created_at": "2026-12-02T05:06:03+00:00",
+  "note": "closed scenario (library intact), val_np 250: library ranking where the best structure stays at rank 1 only if promoted, otherwise it goes to rank 2 behind a placeholder. Promotion = logistic regression on library-match features, nested molecule-grouped 5-fold CV inside val_np (rep 0), threshold set inside each training part so that open-scenario false promotions equal the cos>=0.80 rule's. Same lists with the rule: see README. The open scenario (answer's rows removed) is in clf_table.json."
+}

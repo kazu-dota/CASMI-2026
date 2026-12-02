@@ -1,0 +1,151 @@
+{
+ "train": {
+  "samples": 1817,
+  "positives": 30,
+  "molecules": 920
+ },
+ "eval": {
+  "samples": 424,
+  "positives": 218,
+  "molecules": 246
+ },
+ "auc_cos_only": {
+  "train": 0.9298638313747435,
+  "eval": 0.769172530506814
+ },
+ "rule_080_eval": {
+  "closed_right": 186,
+  "closed_wrong": 19,
+  "open_false": 86,
+  "promotions": 291
+ },
+ "models": {
+  "logreg": {
+   "choice": {
+    "params": {
+     "C": 10.0
+    },
+    "cv_auc": 0.9748554374183921
+   },
+   "auc_eval": 0.7461254119533267,
+   "auc_gain_vs_cos": {
+    "mean": -0.02269504112906121,
+    "lo": -0.08840731085955418,
+    "hi": 0.04171624959665291
+   },
+   "at_rule_count": {
+    "closed_right": 181,
+    "closed_wrong": 10,
+    "open_false": 100,
+    "promotions": 291
+   },
+   "at_train_matched_threshold": {
+    "threshold": 0.03868318993926136,
+    "closed_right": 141,
+    "closed_wrong": 7,
+    "open_false": 61,
+    "promotions": 209
+   }
+  },
+  "gbm": {
+   "choice": {
+    "params": {
+     "depth": 2,
+     "iter": 100
+    },
+    "cv_auc": 0.969893676552882
+   },
+   "auc_eval": 0.7629375612363055,
+   "auc_gain_vs_cos": {
+    "mean": -0.006629229511041762,
+    "lo": -0.060419933697405837,
+    "hi": 0.046572366676133195
+   },
+   "at_rule_count": {
+    "closed_right": 190,
+    "closed_wrong": 12,
+    "open_false": 89,
+    "promotions": 291
+   },
+   "at_train_matched_threshold": {
+    "threshold": 0.040367972515071626,
+    "closed_right": 146,
+    "closed_wrong": 7,
+    "open_false": 48,
+    "promotions": 201
+   }
+  }
+ },
+ "within_val_np_nested_cv": {
+  "best": "logreg",
+  "rule": {
+   "closed_right": 186.0,
+   "closed_wrong": 19.0,
+   "open_false": 86.0
+  },
+  "logreg": {
+   "auc_mean": 0.8640420415070812,
+   "auc_reps": [
+    0.8528992607107865,
+    0.8647902378195421,
+    0.8701122294468693,
+    0.8649683797986996,
+    0.8674400997595084
+   ],
+   "counts_mean": {
+    "closed_right": 209.8,
+    "closed_wrong": 14.2,
+    "open_false": 85.0
+   },
+   "diff_vs_rule_ci": {
+    "auc": {
+     "mean": 0.08353687342537794,
+     "lo": 0.04494441133168618,
+     "hi": 0.12427613773799527
+    },
+    "closed_right": {
+     "mean": 21.2,
+     "lo": 11.0,
+     "hi": 32.0
+    },
+    "open_false": {
+     "mean": 1.152,
+     "lo": -15.0,
+     "hi": 17.0
+    }
+   }
+  },
+  "gbm": {
+   "auc_mean": 0.8550770464059856,
+   "auc_reps": [
+    0.8493364211276387,
+    0.8641444731450967,
+    0.8553041774294112,
+    0.8496704373385588,
+    0.8569297229892224
+   ],
+   "counts_mean": {
+    "closed_right": 205.4,
+    "closed_wrong": 16.8,
+    "open_false": 86.2
+   },
+   "diff_vs_rule_ci": {
+    "auc": {
+     "mean": 0.07988467304953797,
+     "lo": 0.03965118759497434,
+     "hi": 0.12035439010904267
+    },
+    "closed_right": {
+     "mean": 19.2205,
+     "lo": 9.0,
+     "hi": 30.0
+    },
+    "open_false": {
+     "mean": -1.81,
+     "lo": -18.0,
+     "hi": 14.0
+    }
+   }
+  }
+ }
+}
