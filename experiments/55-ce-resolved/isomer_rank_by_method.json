@@ -1,0 +1,74 @@
+{
+ "molecules": 201,
+ "group_size_median": 6.0,
+ "random_top1": 39.7,
+ "molecules_with_multi_ce_query": 106,
+ "library_instruments_top": {
+  "Orbitrap": 8205,
+  "qTof": 1591,
+  "ESI-QFT": 1436,
+  "LC-ESI-QTOF": 767,
+  "None": 642,
+  "ToF": 291,
+  "QTOF": 277,
+  "ESI-QTOF": 251
+ },
+ "methods": {
+  "merged (baseline)": {
+   "top1": 136.5,
+   "mrr": 0.8041,
+   "top1_vs_baseline": 0.0,
+   "se": 0.0,
+   "top1_multi_ce_subset": 77.5
+  },
+  "merged_max": {
+   "top1": 140.5,
+   "mrr": 0.8118,
+   "top1_vs_baseline": 4.0,
+   "se": 3.5,
+   "top1_multi_ce_subset": 81.5
+  },
+  "pairmax": {
+   "top1": 148.5,
+   "mrr": 0.8413,
+   "top1_vs_baseline": 12.0,
+   "se": 5.2,
+   "top1_multi_ce_subset": 83.5
+  },
+  "qmean": {
+   "top1": 148.5,
+   "mrr": 0.841,
+   "top1_vs_baseline": 12.0,
+   "se": 4.2,
+   "top1_multi_ce_subset": 83.5
+  },
+  "ce_matched": {
+   "top1": 149.5,
+   "mrr": 0.8453,
+   "top1_vs_baseline": 13.0,
+   "se": 4.3,
+   "top1_multi_ce_subset": 84.5
+  },
+  "ce_matched_same_family": {
+   "top1": 149.5,
+   "mrr": 0.8417,
+   "top1_vs_baseline": 13.0,
+   "se": 4.3,
+   "top1_multi_ce_subset": 83.5
+  },
+  "polarity_sum": {
+   "top1": 134.5,
+   "mrr": 0.7873,
+   "top1_vs_baseline": -2.0,
+   "se": 4.3,
+   "top1_multi_ce_subset": 75.5
+  },
+  "merged+0.1*breakdown": {
+   "top1": 131.5,
+   "mrr": 0.7907,
+   "top1_vs_baseline": -5.0,
+   "se": 2.2,
+   "top1_multi_ce_subset": 72.5
+  }
+ }
+}
