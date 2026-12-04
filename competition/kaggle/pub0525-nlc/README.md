@@ -4,7 +4,8 @@
 - 系譜(Notebook 冒頭の記述): José Pedro Solano の V66AG(Public 0.517)→ dennis6886 の公開再現 → exp375 の追加3つ(NLC、式の合意の重ね、ICE+GL の守りつき版。adityaraj0612 ほか)
 - 取得: `kaggle kernels pull panyizhouhahaha/casmi26-pub0525-nlc -m`(2026-12-04)。Notebook の sha256 は `0af79d77924f9ada46707d9b520b91284c300e1ec1726c2fb69813e242c47990`
 - 変更点: コードは変えていない。`kernel-metadata.json` だけを、自分のアカウント用の非公開 Notebook(`kazu02/casmi26-pub0525-nlc`)に書き換えた(`id_no` を除き、`is_private: true`)。実行環境(docker_image、T4、インターネット無効)は出典と同じで、baseline-v0 とも同じ
-- 実行時間(出典の記述と baseline-v0 の実績から): commit 実行(smoke、可視12分子)は十数分〜数十分、採点用の再実行は 6〜8.75 時間。Notebook 内に 8.75 時間の時間ガードがある
+- 実行時間: commit 実行(smoke、可視のダミーテスト 400 分子)は、2026-12-04 に version 1 が完了(待ち 約70分、実行 約47分、エラーなし)。採点用の再実行は、出典の記述と baseline-v0 の実績から 6〜8.75 時間の見込み。Notebook 内に 8.75 時間の時間ガードがある
+- commit 実行の確認(ログと出力から): 足された 6 セルはすべて動いた。類似体チャネルは FPNet の対数確率の照合が一致(相関 1.0000)し、290 分子の候補を書き出した。NLC は適用、VT は 12 分子で失敗 0、式の合意の重ねは 10 リストを変更(1位の変更 1)、ICE+GL は 11 分子を並べ替えて自己検査 ok。`submission.csv` は 400 行(候補は 1〜25 個)。可視のテストはダミーなので、中身は効果の参考にならない
 
 ## baseline-v0 との差(セル単位で、展開後のソースを比べて確認済み)
 
