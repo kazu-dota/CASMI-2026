@@ -1,0 +1,60 @@
+{
+ "summary": {
+  "n": 250,
+  "rules": 289734,
+  "min_count": 3,
+  "recall_base": 0.724,
+  "recall_union": 0.756,
+  "gained": 8,
+  "n_base_median": 57.5,
+  "n_union_median": 161.5,
+  "n_new_median": 91.5,
+  "n_new_p90": 238.0,
+  "mrr_base": 0.42615384035820303,
+  "mrr_union": 0.3833765038960383,
+  "hit1_base": 0.348,
+  "hit1_union": 0.308
+ },
+ "gained": {
+  "m_21259a": {
+   "truth": "CC(C)=CCCC(C)=CCc1cc(-c2coc3cc(O)ccc3c2=O)ccc1O",
+   "parent": "CC(C)=CCc1cc(-c2coc3cc(O)ccc3c2=O)ccc1O",
+   "cos": 0.8731416657592381
+  },
+  "m_227974": {
+   "truth": "O=C(O)C=Cc1c[nH]cn1",
+   "parent": "O=C(O)Cc1cnc[nH]1",
+   "cos": 0.5886805337491248
+  },
+  "m_262b16": {
+   "truth": "CCC(C)C(N)C(=O)NC(CCC(=O)O)C(=O)O",
+   "parent": "CC(C)C(N)C(=O)NC(CCC(=O)O)C(=O)O",
+   "cos": 0.7556711642146268
+  },
+  "m_9590f1": {
+   "truth": "CC(C)CC(N)C(=O)NCC(=O)O",
+   "parent": "CC(C)CC(N)C(=O)NC(C)C(=O)O",
+   "cos": 0.8695236223056216
+  },
+  "m_9c85ac": {
+   "truth": "Cc1ncc([N+](=O)[O-])n1CCO",
+   "parent": "Cc1ncc([N+](=O)[O-])n1CCCO",
+   "cos": 0.8390630691918287
+  },
+  "m_9d63d6": {
+   "truth": "CC(O)C(N)C(=O)NC(Cc1ccccc1)C(=O)O",
+   "parent": "NC(CO)C(=O)NC(Cc1ccccc1)C(=O)O",
+   "cos": 0.7229453567849057
+  },
+  "m_d7f449": {
+   "truth": "c1coc(CNc2ncnc3nc[nH]c23)c1",
+   "parent": "O=C(O)CC(NCc1ccco1)C(=O)O",
+   "cos": 0.855536008058868
+  },
+  "m_ebab57": {
+   "truth": "CN1CC(=O)N2C(Cc3c([nH]c4ccccc34)C2c2ccc3c(c2)OCO3)C1=O",
+   "parent": "COc1cc(C2c3[nH]c4ccccc4c3CC3C(=O)N(C)CC(=O)N32)ccc1O",
+   "cos": 0.24039114744971934
+  }
+ }
+}
