@@ -1,0 +1,24 @@
+{
+  "id": "kazu02/casmi26-mmp-score",
+  "title": "casmi26-mmp-score",
+  "code_file": "casmi26-mmp-score.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "dataset_sources": [
+    "ahmedberatozer/casmi26-glacier",
+    "ahmedberatozer/casmi26-iceberg",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "metric/rdkit-2026-3-3-wheel"
+  ],
+  "kernel_sources": [
+    "kazu02/casmi26-pipeline-cv"
+  ],
+  "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+  ],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}

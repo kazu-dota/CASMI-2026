@@ -1,0 +1,18 @@
+{
+  "exp_id": "63-mmp-icegl",
+  "metric": "mrr@25",
+  "higher_is_better": true,
+  "cv": 0.4653059607059608,
+  "scores": {
+    "mrr@25": 0.4653059607059608,
+    "n": 250.0,
+    "n_missing": 2.0,
+    "hit@1": 0.4,
+    "hit@5": 0.552,
+    "hit@10": 0.6,
+    "hit@25": 0.632
+  },
+  "git_sha": "608507a9c2bb083a5728c03cbe95cbdef581d6ad",
+  "created_at": "2026-12-06T00:47:35+00:00",
+  "note": "arm A: union of #49 + #61 candidates, first 30 scored with ICE/GL"
+}
