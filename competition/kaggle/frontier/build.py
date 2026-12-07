@@ -1,6 +1,8 @@
 """公開 0.531 系の土台から、最後のセル(または e160 セルの数か所)だけを変えた5つの提出用 Notebook を作る。
 
-#65 base531 / #66 swap_ab / #67 a1b2 / #68 swap_cap8 / #69 swap_cap30
+ハイパラ 2 本: #68 swap_cap8 / #69 swap_cap30
+化学の独自案 3 本(最後に自前のセルを足す): #71 chem_k1 / #72 chem_k2 / #73 chem_k3
+(#65 base531 / #66 swap_ab / #67 a1b2 は、方針変更で取り下げた。コードは比較のために残してある)
 
 使い方:
   kaggle kernels pull easonyanyan/casmi26-v75-san531 -p <work>/base -m
@@ -133,37 +135,84 @@ def a1b2(cells):
     cells[i]["source"] = s[: m.start(2)] + z + s[m.end(2) :]
 
 
+CHEM_PARAMS_PATH = Path(__file__).with_name("chem_params.json")
+CHEM_CELL_PATH = Path(__file__).with_name("chem_cell.py")
+CHEM_RULES_PATH = Path(__file__).parents[2] / "chem_rules.py"
+
+
+def chem_cell_source(method: str) -> str:
+    """chem_cell.py に、chem_rules.py と probe で決めた閾値を埋め込む。"""
+    params = json.loads(CHEM_PARAMS_PATH.read_text(encoding="utf8"))
+    rules = chr(10).join(
+        ln
+        for ln in CHEM_RULES_PATH.read_text(encoding="utf8").splitlines()
+        if not ln.startswith("from __future__")
+    )
+    p = params[method]
+    k2 = json.dumps(params.get("k2_model")) if method == "k2" else "None"
+    src = CHEM_CELL_PATH.read_text(encoding="utf8")
+    for key, val in {
+        "#CHEM_RULES#": rules,
+        "#METHOD#": method,
+        "#TAU#": repr(float(p["tau"])),
+        "#TAU_R1#": repr(float(p["tau_r1"])),
+        "#CAP_R1#": repr(int(p["cap_r1"])),
+        "#K2_MODEL#": k2,
+    }.items():
+        assert key in src, key
+        src = src.replace(key, val)
+    return src
+
+
+def chem(cells, method: str):
+    """swap セルの後、最後の確認セルの前に、化学の並べ替えセルを足す。"""
+    i = _find(cells, SWAP_HEAD)
+    new = {
+        "cell_type": "code",
+        "metadata": {},
+        "source": chem_cell_source(method),
+        "outputs": [],
+        "execution_count": None,
+    }
+    cells.insert(i + 1, new)
+
+
 VARIANTS = {
-    "base531": dict(
-        issue=65,
-        title="CASMI26 f531 base (neural rank-1 swap, 0.531 line)",
-        apply=lambda c: None,
-        note="公開 0.531 系のコードを変えずに採点する基準点。",
-    ),
-    "swap_ab": dict(
-        issue=66,
-        title="CASMI26 f531 swap a+b (ICE-covered swap, cap 8)",
-        apply=swap_ab,
-        note="arm a(cap 15)の後に arm b(ICE-covered、cap 8)を足す。",
-    ),
-    "a1b2": dict(
-        issue=67,
-        title="CASMI26 f531 A1+B2 (7 adducts, fwd 0.35, rank-1 unlock) + swap",
-        apply=a1b2,
-        note="e160 セルに A1+B2 を当てる。swap は残す。",
-    ),
     "swap_cap8": dict(
         issue=68,
         title="CASMI26 f531 swap cap 8",
         apply=lambda c: swap_cap(c, cap_a=8),
-        note="swap の上限を 15 から 8 にする。",
+        note="swap の上限を 15 から 8 にする(ハイパラ)。",
     ),
     "swap_cap30": dict(
         issue=69,
         title="CASMI26 f531 swap cap 30 guard 0.90",
         apply=lambda c: swap_cap(c, cap_a=30, lib_guard=0.90),
-        note="swap の上限を 30、ライブラリ一致の除外を 0.90 にする。",
+        note="swap の上限を 30、ライブラリ一致の除外を 0.90 にする(ハイパラ)。",
     ),
+    "chem_k1": dict(
+        issue=71,
+        title="CASMI26 f531 + K1 position prior",
+        apply=lambda c: chem(c, "k1"),
+        note="最後に、原子環境の出現頻度で位置異性体を並べ替えるセルを足す(#71)。",
+    ),
+    "chem_k2": dict(
+        issue=72,
+        title="CASMI26 f531 + K2 adduct-to-functional-group",
+        apply=lambda c: chem(c, "k2"),
+        note="最後に、付加イオンの出方から官能基を推定して並べ替えるセルを足す(#72)。",
+    ),
+    "chem_k3": dict(
+        issue=73,
+        title="CASMI26 f531 + K3 loss/ion rules",
+        apply=lambda c: chem(c, "k3"),
+        note="最後に、中性脱離・診断イオンの規則で並べ替えるセルを足す(#73)。",
+    ),
+}
+LEGACY = {  # 取り下げた案(#65〜#67)。ビルドの手順だけ残す
+    "base531": lambda c: None,
+    "swap_ab": swap_ab,
+    "a1b2": a1b2,
 }
 
 
