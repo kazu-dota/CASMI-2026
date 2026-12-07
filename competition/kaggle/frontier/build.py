@@ -10,6 +10,7 @@
 土台の Notebook(公開コード)はコミットしない。ここには変更の手順だけを置く。
 """
 
+# ruff: noqa: E501  (置換対象の文字列とコメントは、公開コードの原文どおりに長い)
 from __future__ import annotations
 
 import argparse
