@@ -140,7 +140,12 @@ def evaluate(name, keys, lib):
         k1 = [t.score(m) for _, m in cand]
         k2 = [model.score(observed, functional_features(m)) for _, m in cand]
         k3 = [rule_score(m, seen)[0] for _, m in cand]
-        records.append(dict(set=name, key=k, n_decoy=len(decoys), n_obs_rules=len(seen), k1=k1, k2=k2, k3=k3))
+        wk = water_ladder(spec[k])
+        k4 = [water_score(m, wk) for _, m in cand]
+        records.append(
+            dict(set=name, key=k, n_decoy=len(decoys), n_obs_rules=len(seen), water_k=wk,
+                 k1=k1, k2=k2, k3=k3, k4=k4)
+        )
     return records
 
 
@@ -191,8 +196,9 @@ def summarize(recs, method):
 summary = {}
 for setname in ("val_np", "hold180"):
     recs = [r for r in records if r["set"] == setname]
-    summary[setname] = {m: summarize(recs, m) for m in ("k1", "k2", "k3")}
+    summary[setname] = {m: summarize(recs, m) for m in ("k1", "k2", "k3", "k4")}
     summary[setname]["k3_fired"] = float(np.mean([r["n_obs_rules"] > 0 for r in recs])) if recs else 0.0
+    summary[setname]["k4_fired"] = float(np.mean([r["water_k"] > 0 for r in recs])) if recs else 0.0
     summary[setname]["mean_decoys"] = float(np.mean([r["n_decoy"] for r in recs])) if recs else 0.0
 summary["k1_db"] = dict(structures=t.total, envs=len(t.n))
 json.dump(summary, open(f"{OUT}/probe_summary.json", "w"), indent=1)

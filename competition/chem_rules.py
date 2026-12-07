@@ -289,6 +289,48 @@ def rule_score(mol, seen: dict) -> tuple[float, list]:
 
 
 # --------------------------------------------------------------------------------------------
+# K4 (#75): 水脱離の梯子の段数と、候補の脱水可能な基の数
+# --------------------------------------------------------------------------------------------
+
+WATER = 18.010565
+_WATER_ADDUCT_STEPS = {"[M-H2O+H]+": 1, "[M-H2O-H]-": 1, "[M-2H2O+H]+": 2}
+_OH_ALIPH = Chem.MolFromSmarts("[OX2H1][CX4]")
+_COOH = Chem.MolFromSmarts("[CX3](=O)[OX2H1]")
+
+
+def water_ladder(spectra: list[dict]) -> int:
+    """分子の全スペクトルでの、水の脱離の段数の最大値(付加イオン由来 + 前駆イオンからの梯子)。"""
+    best = 0
+    for sp in spectra:
+        base = _WATER_ADDUCT_STEPS.get(sp.get("adduct"), 0)
+        prec = float(sp["precursor_mz"])
+        mzs = np.asarray(sp["mzs"], dtype=np.float64)
+        ints = np.asarray(sp["ints"], dtype=np.float64)
+        if len(mzs) == 0:
+            best = max(best, base)
+            continue
+        ints = ints / max(ints.max(), 1e-12)
+        keep = (ints >= MIN_REL) & (mzs < prec - 3.0)
+        mz_k = mzs[keep]
+        ladder = 0
+        for k in range(1, 5):
+            if len(mz_k) and (np.abs((prec - mz_k) - k * WATER) <= LOSS_TOL).any():
+                ladder = k
+        best = max(best, base + ladder)
+    return best
+
+
+def water_capacity(mol) -> int:
+    """脱水できる基の数: 脂肪族 OH + カルボン酸(フェノール性 OH は数えない)。"""
+    return len(mol.GetSubstructMatches(_OH_ALIPH)) + len(mol.GetSubstructMatches(_COOH))
+
+
+def water_score(mol, k: int) -> float:
+    """段数 k が容量を超えた分だけ下げる(矛盾があるときだけ)。k = 0 なら 0。"""
+    return -float(max(0, k - water_capacity(mol))) if k > 0 else 0.0
+
+
+# --------------------------------------------------------------------------------------------
 # 評価: 正解 vs 同じ分子式の decoy
 # --------------------------------------------------------------------------------------------
 

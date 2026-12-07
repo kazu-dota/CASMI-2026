@@ -116,3 +116,23 @@ def test_adduct_model_prefers_acid_for_deprotonated():
     acid = cr.functional_features(Chem.MolFromSmiles(ASPIRIN))
     ester = cr.functional_features(Chem.MolFromSmiles("CC(=O)Oc1ccccc1C(=O)OC"))
     assert model.score({"[M-H]-"}, acid) > model.score({"[M-H]-"}, ester)
+
+
+def test_water_ladder():
+    # [M+H]+ 400.0 から、-18.0106, -36.0211, -54.0317 の3段
+    prec = 400.0
+    sp = [
+        dict(
+            adduct="[M+H]+",
+            precursor_mz=prec,
+            mzs=[prec - 18.0106, prec - 36.0211, prec - 54.0317, 100.0],
+            ints=[0.5, 1.0, 0.3, 0.2],
+        )
+    ]
+    assert cr.water_ladder(sp) == 3
+    assert cr.water_ladder([dict(adduct="[M-2H2O+H]+", precursor_mz=prec, mzs=[], ints=[])]) == 2
+    triol = Chem.MolFromSmiles("CC(O)C(O)C(O)C")
+    phenols = Chem.MolFromSmiles("Oc1ccc(O)cc1")
+    assert cr.water_score(triol, 3) == 0.0
+    assert cr.water_score(phenols, 3) == -3.0
+    assert cr.water_score(phenols, 0) == 0.0

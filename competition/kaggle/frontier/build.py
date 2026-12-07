@@ -190,17 +190,17 @@ VARIANTS = {
         apply=lambda c: swap_cap(c, cap_a=30, lib_guard=0.90),
         note="swap の上限を 30、ライブラリ一致の除外を 0.90 にする(ハイパラ)。",
     ),
-    "chem_k1": dict(
-        issue=71,
-        title="CASMI26 f531 + K1 position prior",
-        apply=lambda c: chem(c, "k1"),
-        note="最後に、原子環境の出現頻度で位置異性体を並べ替えるセルを足す(#71)。",
-    ),
     "chem_k2": dict(
         issue=72,
         title="CASMI26 f531 + K2 adduct-to-functional-group",
         apply=lambda c: chem(c, "k2"),
         note="最後に、付加イオンの出方から官能基を推定して並べ替えるセルを足す(#72)。",
+    ),
+    "chem_k4": dict(
+        issue=75,
+        title="CASMI26 f531 + K4 water ladder",
+        apply=lambda c: chem(c, "k4"),
+        note="最後に、水脱離の梯子の段数が候補の脱水可能な基の数を超える異性体を下げるセルを足す(#75)。",
     ),
     "chem_k3": dict(
         issue=73,

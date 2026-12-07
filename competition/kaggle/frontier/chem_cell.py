@@ -1,9 +1,9 @@
 # ===== ours (Dec 2026): chemistry rerank of same-formula candidates (Issues #71 / #72 / #73) =====
 # Final lists (after the swap cell) -> inside each same-formula group of the top 25, reorder members by one chemistry score:
-#   k1  position prior   : log-frequency of the candidate's atom environments among known structures (leave-one-out)
 #   k2  adduct -> groups : P(observed adducts | functional groups of the candidate), fitted on enveda-180 only
 #   k3  loss/ion rules   : observed neutral losses / diagnostic ions require substructures (glycosides, OMe radical loss, ...)
-# Rule: members within TAU of each other keep their order; a member TAU higher moves up. Rank 1 is replaced only if the
+#   k4  water ladder     : observed consecutive H2O losses must not exceed the candidate's dehydratable groups (aliphatic OH, COOH)
+# Rule: a member that scores >= TAU above its predecessor moves up past it (insertion); others keep their order. Rank 1 is replaced only if the
 # challenger beats the leader by TAU_R1, at most CAP_R1 lists. Any error / late session: submission.csv is left as it was.
 # In a commit run (visible test is a dummy) it is a dry run: it raises on code errors and writes chem_dryrun.csv only.
 import json as _cj
@@ -22,7 +22,7 @@ from rdkit.Chem import rdMolDescriptors as _crd
 #CHEM_RULES#
 # ==== end chem_rules ====
 
-CHEM_METHOD = '#METHOD#'          # 'k1' | 'k2' | 'k3'
+CHEM_METHOD = '#METHOD#'          # 'k2' | 'k3' | 'k4'  (k1 was rejected in #71)
 CHEM_TAU = #TAU#                  # bucket width of the score (same-formula reorder)
 CHEM_TAU_R1 = #TAU_R1#            # margin needed to replace rank 1
 CHEM_CAP_R1 = #CAP_R1#            # lists whose rank 1 may change
@@ -85,6 +85,9 @@ def _chem_run(work='/kaggle/working', g=None):
             elif CHEM_METHOD == 'k2':
                 obs = {s['adduct'] for s in spectra.get(mid, []) if s['adduct'] in ADDUCT_SHIFT}
                 v = model.score(obs, functional_features(m)) if obs else None
+            elif CHEM_METHOD == 'k4':
+                wk = water_ladder(spectra.get(mid, []))
+                v = water_score(m, wk) if wk > 0 else None
             else:
                 seen = observed_rules(spectra.get(mid, []))
                 v = rule_score(m, seen)[0] if seen else None
@@ -119,9 +122,12 @@ def _chem_run(work='/kaggle/working', g=None):
                 sc = {i: score(L[i], str(mid)) for i in idx}
                 if any(v is None for v in sc.values()):
                     continue
-                top = max(sc.values())
-                bucket = {i: round((sc[i] - top) / CHEM_TAU) for i in idx}
-                order = sorted(idx, key=lambda i: (-bucket[i], i))
+                order = []
+                for i in idx:                      # insertion: move up past predecessors that are >= TAU worse
+                    p = len(order)
+                    while p > 0 and sc[i] - sc[order[p - 1]] >= CHEM_TAU:
+                        p -= 1
+                    order.insert(p, i)
                 if 0 in idx and order[0] != 0:
                     margin = sc[order[0]] - sc[0]
                     if margin < CHEM_TAU_R1:
