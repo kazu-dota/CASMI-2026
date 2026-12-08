@@ -28,6 +28,7 @@ CV_PINS = set(__CV_PINS__)           # SHA-256 values pinned anywhere in the not
 CV_SRC, CV_INPUT, CV_OUT = '/kaggle/input', '__CV_INPUT__', '/kaggle/working/cv_out'
 CV_ADDUCTS = ('[M+H]+', '[M-H]-')
 CV_CE = 40.0
+CV_PPM = 5.0  # precursor vs the answer's theoretical m/z
 os.makedirs(CV_OUT, exist_ok=True)
 os.environ['KAGGLE_IS_COMPETITION_RERUN'] = '1'  # behave like the scoring rerun everywhere (also in subprocesses)
 CV_LOG = {'n_molecules_requested': CV_N_MOLECULES}
@@ -111,6 +112,15 @@ _train = pq.read_table(_train_src, columns=['inchikey14', 'normalized_smiles', '
 _train_ik = set(_train.inchikey14)
 _np_ik = set(pd.read_parquet(_np_table, columns=['ik14']).ik14)
 _q = _ext[_ext.adduct.isin(CV_ADDUCTS) & ~_ext.inchikey14.isin(_train_ik) & _ext.inchikey14.isin(_np_ik)].copy()
+# keep a spectrum only if its precursor agrees with the structure (the library has precursor 0, adducts that do not
+# match the mass, and values rounded to 0.1): the hidden test is timsTOF, so a molecule never fails on its mass there
+from rdkit.Chem import Descriptors as _Desc  # noqa: E402
+_mono = {s: _Desc.ExactMolWt(Chem.MolFromSmiles(s)) if Chem.MolFromSmiles(s) is not None else np.nan
+         for s in _q.normalized_smiles.unique()}
+_theo = _q.normalized_smiles.map(_mono) + np.where(_q.adduct == '[M+H]+', 1.007276, -1.007276)
+_q['ppm'] = (_q.precursor_mz - _theo) / _theo * 1e6
+_cv_log('spectra_dropped_precursor_off_5ppm', int((~(_q.ppm.abs() <= CV_PPM)).sum()))
+_q = _q[_q.ppm.abs() <= CV_PPM]
 _answers = _q.drop_duplicates('inchikey14')[['inchikey14', 'normalized_smiles']].copy()
 _answers['mkey'] = [cv_metric_key(s) for s in _answers.normalized_smiles]
 _answers['formula'] = [_formula(s) for s in _answers.normalized_smiles]
