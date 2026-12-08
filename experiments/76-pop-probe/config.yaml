@@ -1,0 +1,9 @@
+# #76 登録数プローブ(スペクトルを読まない)
+table: dmitriigluzdov/casmi26-natural-product-knowledge-table / natural_products.parquet  # LOTUS + NPAtlas, 153,964 rows
+score: pubchem_substances  # 欠損は 0
+tiebreak: abs(mono_mass - neutral_mass)
+neutral_mass: median over spectra of (precursor_mz - adduct shift)  # competition.pop_probe.ADDUCT_SHIFT
+windows_ppm: [10, 20, 50]  # 狭い窓が空のときだけ広げる
+top_k: 25
+e180_holdout: {n: 1000, seed: 0}
+kaggle_kernel: kazu02/casmi26-pop-probe  # CPU、インターネットなし
