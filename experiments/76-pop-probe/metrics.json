@@ -21,5 +21,6 @@
   },
   "git_sha": "1efe306808ded0ce882c0c78723de3c4f6e271e4",
   "created_at": "2026-12-08T12:48:28+00:00",
-  "note": "spectra not used; documented NPs (LOTUS+NPAtlas table) within 10 ppm of the median neutral mass (20/50 ppm if empty), ordered by PubChem substance count. cv = val_np"
+  "note": "spectra not used; documented NPs (LOTUS+NPAtlas table) within 10 ppm of the median neutral mass (20/50 ppm if empty), ordered by PubChem substance count. cv = val_np",
+  "lb": 0.165
 }
