@@ -27,6 +27,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from rdkit import Chem
+from rdkit.Chem import rdMolDescriptors
 
 from competition.chem import formula_mass, inchikey14, neutral_mass
 from competition.eval_impl import METRIC
@@ -109,16 +111,34 @@ def main(argv: list[str] | None = None) -> int:
         .pubchem_substances.fillna(0)
     )
 
-    cache: dict[str, str | None] = {}
+    std: dict[str, tuple[str | None, str | None]] = {}
+    metric: dict[str, str | None] = {}
 
-    def key(s: str) -> str | None:
-        if s not in cache:
-            cache[s] = inchikey14(s)
-        return cache[s]
+    def std_key(s: str) -> tuple[str | None, str | None]:
+        """(standard InChIKey14, formula); cheap"""
+        if s not in std:
+            m = Chem.MolFromSmiles(s) if s else None
+            std[s] = (
+                (Chem.MolToInchiKey(m)[:14] or None, rdMolDescriptors.CalcMolFormula(m))
+                if m is not None
+                else (None, None)
+            )
+        return std[s]
 
     rows = []
     for t in truth.itertuples(index=False):
         mid, ans = t.molecule_id, t.mkey
+
+        def key(s: str, target_formula: str = t.formula) -> str | None:
+            """The metric key (tautomer-canonical) only for candidates with the answer's formula:
+            tautomers share a formula, so other candidates can never match the answer."""
+            k, f = std_key(s)
+            if f != target_formula or k is None:
+                return k
+            if s not in metric:
+                metric[s] = inchikey14(s)
+            return metric[s]
+
         r = final_rank.get(mid)
         lists = internal_lists(payload, vt, mid)
         ext, src = extended(finals.get(mid, "").split(";")[:25], lists, key)
