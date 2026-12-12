@@ -32,3 +32,7 @@ uv run python -m competition.kaggle.guarded_fusion.compare "$WORK/cv" "$WORK/res
 [前](before/metrics.json)・[後](metrics.json) とも評価ハーネスで計算。正解の順位が改善した分子は15、悪化は10、同じものは161。MRR@25 の差は +0.005235。分子単位で対応を維持したブートストラップ95%区間は +0.00054 〜 +0.01083（1万回、seed 80）。この標本内の不確実性だけを表す。
 
 [提出候補 v1](https://www.kaggle.com/code/kazu02/casmi26-guarded-fusion-1212/versions/1) として保留。既存の提出は維持し、採点と最終選択は分けて判断する。
+
+## 提出前の確認
+
+提出用 v1 は非公開・インターネット無効・T4 で完走し、取得し直した全コードセルが生成物と一致。公開データは12分子のみ推論し残り388行は CCO の仮値。400 ID の照合と4分子の12モデル動作確認に成功した。公開実行の CSV を直接提出しない。コンペのコード提出で v1 の submission.csv を指定し、隠しデータでの再実行を使う。
