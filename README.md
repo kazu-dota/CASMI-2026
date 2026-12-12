@@ -114,8 +114,6 @@ uv run pytest
 sudo apt install -y task-spooler tmux   # GPU キュー
 ```
 
-詳細は [docs/design.md §8](docs/design.md) を参照してください。
-
 ## ディレクトリ
 
 | パス | 中身 | 種別 |
