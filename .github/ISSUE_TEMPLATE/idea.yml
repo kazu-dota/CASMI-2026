@@ -16,6 +16,12 @@ body:
       description: 調査メモ・誤り分析・過去実験へのリンク(wiki/ や #番号)
     validations: { required: true }
   - type: textarea
+    id: difference
+    attributes:
+      label: 公開コード・既存実験との差
+      description: 公開コードや過去の実験(close 済みを含む)と何が違い、どの段階の失点がなぜ減るか。答えられなければ起票しない(AGENTS.md の原則 10)
+    validations: { required: true }
+  - type: textarea
     id: method
     attributes:
       label: 検証方法
