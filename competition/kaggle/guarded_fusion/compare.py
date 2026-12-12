@@ -11,12 +11,13 @@ from competition.kaggle.guarded_fusion.guard import check_fusion, read_candidate
 from harness.eval.run import main as evaluate
 
 
-def compare(base, result):
-    before = (base / "submission.csv").read_bytes()
+def compare(base, result, reference=None):
+    exp_id = "83-dual-support" if reference is not None else "80-guarded-fusion"
+    before = (reference if reference is not None else base / "submission.csv").read_bytes()
     after = result.read_bytes()
     with (base / "cv_out/truth.csv").open(encoding="utf8") as f:
         truth = {r["molecule_id"]: r["normalized_smiles"] for r in csv.DictReader(f)}
-    output = Path("experiments/80-guarded-fusion/artifacts")
+    output = Path("experiments") / exp_id / "artifacts"
     output.mkdir(parents=True, exist_ok=True)
     copy = output / "checked.csv"
     copy.write_bytes(after)
@@ -44,7 +45,7 @@ def compare(base, result):
                 "--truth",
                 str(output / "truth.csv"),
                 "--exp-id",
-                "80-guarded-fusion" if label == "after" else "80-guarded-fusion/before",
+                exp_id if label == "after" else f"{exp_id}/before",
                 "--note",
                 f"#78 external 186 paired replay {label}, training overlap unknown",
             ]

@@ -10,7 +10,7 @@ SHA256 = "54592c9cede44613a608e6f454817f1193777844b8cba787f6f26fc49be3ae1a"
 SLUG = "casmi26-guarded-fusion-1212"
 
 
-def build(base, out):
+def build(base, out, *, slug=SLUG, modify=None):
     meta = json.loads((base / "kernel-metadata.json").read_text(encoding="utf8"))
     data = (base / meta["code_file"]).read_bytes()
     if meta["id"] != SOURCE or hashlib.sha256(data).hexdigest() != SHA256:
@@ -26,6 +26,8 @@ def build(base, out):
         + "".join(cell["source"])
         + '\ncheck_fusion(_guard_before, _guard_path, globals().get("IS_RERUN", False))\n'
     )
+    if modify is not None:
+        cell["source"] = modify(cell["source"])
     compile(cell["source"], "fusion", "exec")
     nb["cells"].insert(
         0,
@@ -40,9 +42,9 @@ def build(base, out):
     )
     meta.pop("id_no", None)
     meta.update(
-        id=f"kazu02/{SLUG}",
-        title="CASMI26 Guarded Fusion 1212",
-        code_file=f"{SLUG}.ipynb",
+        id=f"kazu02/{slug}",
+        title="CASMI26 Guarded Fusion 1212" if slug == SLUG else slug,
+        code_file=f"{slug}.ipynb",
         is_private=True,
         enable_internet=False,
     )

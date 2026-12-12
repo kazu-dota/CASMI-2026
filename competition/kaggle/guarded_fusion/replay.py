@@ -40,7 +40,7 @@ assert Path('submission.csv').read_bytes() != (root / 'submission.csv').read_byt
 """
 
 
-def replay(src, out):
+def replay(src, out, *, slug=SLUG):
     meta = json.loads((src / "kernel-metadata.json").read_text(encoding="utf8"))
     nb = json.loads((src / meta["code_file"]).read_text(encoding="utf8"))
     cells = ["".join(c["source"]) for c in nb["cells"]]
@@ -60,7 +60,7 @@ def replay(src, out):
         nb["cells"].append(
             dict(cell_type="code", source=s, outputs=[], metadata={}, execution_count=None)
         )
-    meta.update(id="kazu02/" + SLUG, title=SLUG, code_file=SLUG + ".ipynb")
+    meta.update(id="kazu02/" + slug, title=slug, code_file=slug + ".ipynb")
     meta["kernel_sources"].append("kazu02/casmi26-f531-cv")
     out.mkdir(exist_ok=True, parents=True)
     for name, obj in [(meta["code_file"], nb), ("kernel-metadata.json", meta)]:
