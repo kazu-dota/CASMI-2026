@@ -24,3 +24,7 @@
 uv run python -m competition.kaggle.guarded_fusion.dual "$WORK/base" "$WORK/dual" "$WORK/dualcv"
 uv run python -m competition.kaggle.guarded_fusion.compare "$WORK/cv" "$WORK/res83/submission.csv" "$WORK/r2/submission.csv"
 ~~~
+
+## 提出履歴
+
+2026-12-12 22:43:37 JST、ユーザーの明示承認により [#83 v1](https://www.kaggle.com/code/kazu02/casmi26-dual-support-83?scriptVersionId=381576611) を1回提出。提出 ID 59756403、受付時は PENDING。比較元 #80（59731521）は COMPLETE、Public 0.532。最終選択は変更していない。
