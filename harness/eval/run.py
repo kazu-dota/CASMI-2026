@@ -57,23 +57,33 @@ def main(argv: list[str] | None = None) -> int:
     metric = getattr(importlib.import_module(module_name), attr)
 
     scores = metric(load_predictions(args.pred), load_truth(args.truth))
+    write_metrics(args.exp_id, metric, scores[metric.name], scores, args.note)
+    return 0
+
+
+def write_metrics(exp_id: str, metric, cv: float, scores: dict[str, float], note: str = "") -> dict:
+    """Write experiments/<exp_id>/metrics.json. `cv` is the primary score for comparisons.
+
+    Suites that evaluate several sets (e.g. competition.cv_suite) call this directly with
+    the suite's primary score and the per-set scores flattened into `scores`.
+    """
     result = {
-        "exp_id": args.exp_id,
+        "exp_id": exp_id,
         "metric": metric.name,
         "higher_is_better": metric.higher_is_better,
-        "cv": scores[metric.name],
+        "cv": cv,
         "scores": scores,
         "git_sha": git_sha(),
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "note": args.note,
+        "note": note,
     }
-    out_dir = ROOT / "experiments" / args.exp_id
+    out_dir = ROOT / "experiments" / exp_id
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "metrics.json").write_text(
         json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
     )
     print(json.dumps(result, indent=2, ensure_ascii=False))
-    return 0
+    return result
 
 
 if __name__ == "__main__":

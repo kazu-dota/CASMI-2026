@@ -2,6 +2,12 @@
 
 Free プランの Private リポジトリでは GitHub Wiki が使えないため、このフォルダを知識ベースにする。
 
+## 学習の入口
+
+- [CASMI 2026 学習ロードマップ](Science/casmi-learning-roadmap.md) — LC-MS/MS の基礎から、予測の評価と誤り分析まで。
+
+## ページの構成
+
 | 場所 | 書く人 | 中身 |
 |---|---|---|
 | `Research/<topic>.md` | 調査者 | 出典・要点・示唆・信頼度 |

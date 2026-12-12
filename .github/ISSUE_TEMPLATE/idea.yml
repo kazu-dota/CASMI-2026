@@ -16,10 +16,28 @@ body:
       description: 調査メモ・誤り分析・過去実験へのリンク(wiki/ や #番号)
     validations: { required: true }
   - type: textarea
+    id: difference
+    attributes:
+      label: 公開コード・既存実験との差
+      description: 公開コードや過去の実験(close 済みを含む)と何が違い、どの段階の失点がなぜ減るか。答えられなければ起票しない(AGENTS.md の原則 10)
+    validations: { required: true }
+  - type: textarea
     id: method
     attributes:
       label: 検証方法
       description: 変更点と、どの CV で何を比べるか。成功・失敗の判定基準
+    validations: { required: true }
+  - type: textarea
+    id: objections
+    attributes:
+      label: 想定される反論・失敗モード
+      description: 自分で考えた最も強い反論(rank 1 を壊す、CV で検出できない、Kaggle の時間に収まらない など)
+    validations: { required: true }
+  - type: textarea
+    id: minimal-check
+    attributes:
+      label: 最小の確認実験と撤退基準
+      description: 本実装の前に CPU・数時間以内で確かめられること。何が出たらやめるか
     validations: { required: true }
   - type: dropdown
     id: cost
@@ -32,3 +50,8 @@ body:
     attributes:
       label: 期待改善幅(MRR@25)
       placeholder: "+0.01"
+  - type: markdown
+    attributes:
+      value: |
+        起票後、科学者と DS が Issue 上で批判的レビューを行います(`.agents/protocols/idea-review.md`)。
+        本文を改訂したら、末尾に `### 改訂履歴` を作り `- r1: 何を変えたか` の形で追記してください。

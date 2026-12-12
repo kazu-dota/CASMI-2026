@@ -6,6 +6,8 @@
 - 実行環境: **WSL2(Ubuntu)+ CUDA**、RTX 5060 Ti。リポジトリは WSL 側(`~/work/`)に置く
 - 設計方針: 共通原則は最小限にし、細則は各ロールに任せる。**機械的に検査できるものは CI で強制し、エージェントの注意力に頼らない**
 
+2026-12-07 の運用結果をもとに、評価比較・実験ログ・自動起動の改善を提案している。[実験ハーネスの改善提案](harness-improvement-proposal.md)
+
 ---
 
 ## 1. 全体構造
@@ -26,7 +28,10 @@
 stateDiagram-v2
     direction LR
     [*] --> idea: アイデア出し / 調査者 / 科学者 が Issue 起票
-    idea --> triaged: 優先順位付け(スコアを Project に記入)
+    idea --> discussion: 科学者 → DS が Issue 上で批判的レビュー(最大2ラウンド)
+    discussion --> discussion: review:revise → 起票者が応答・改訂
+    discussion --> triaged: review:go / split → 優先順位付け(スコアを Project に記入)
+    discussion --> dropped: review:reject
     triaged --> ready: 【人間】着手承認
     ready --> in_progress: DS がブランチを作成・draft PR
     in_progress --> eval_done: GPU キュー → 評価ハーネス → CI が結果をコメント
@@ -37,7 +42,8 @@ stateDiagram-v2
     triaged --> dropped: 重複・低優先度
 ```
 
-- **外側ループ(戦略、1日1回)**: 調査者・科学者 → アイデア出し → 優先順位付け → 人間が ready を選ぶ
+- **外側ループ(戦略、1日1回)**: 調査者・科学者 → アイデア出し → **批判的レビュー(科学者 ↔ DS、`scripts/idea-review.sh --all`)** → 優先順位付け → 人間が ready を選ぶ
+- **批判的レビュー**: GPU 7時間と人間の承認を、検証に値する仮説だけに使うための関門。手順・書式・判定の集計規則は `.agents/protocols/idea-review.md`。判定(`review:*`)は CI がコメントのマーカーから集計する
 - **内側ループ(実験、1 Issue = 1 PR)**: DS → GPU キュー → 評価ハーネス → CI → レビュワー → 人間が merge / close
 - **夜間**: ready の Issue を DS が順に処理し、学習ジョブは GPU キューで直列実行する。朝、人間はレビュー済みの PR を確認する
 
@@ -47,10 +53,11 @@ stateDiagram-v2
 
 | 種類 | ラベル |
 |---|---|
-| 状態 | `status:idea` `status:triaged` `status:ready` `status:in-progress` `status:in-review` |
+| 状態 | `status:idea` `status:discussion` `status:triaged` `status:ready` `status:in-progress` `status:in-review` |
 | 結果 | `result:adopted` `result:rejected` `result:inconclusive` |
+| レビュー判定(CI が付与) | `review:go` `review:revise` `review:reject` `review:split` |
 | 種別 | `kind:idea` `kind:research` `kind:infra` `kind:bug` `kind:submission` |
-| 起動 | `run:researcher` `run:scientist` `run:ideator` `run:prioritizer` `run:ds` `run:reviewer`(付与すると Actions がそのロールを起動) |
+| 起動 | `run:researcher` `run:scientist` `run:ideator` `run:prioritizer` `run:ds` `run:reviewer` `run:idea-review`(付与すると Actions がそのロールを起動) |
 | 人間専用 | `approved:ready` `approved:eval-change` `approved:submit`(**エージェントは付けない**。CI が付与者を検証) |
 
 > **エージェント用の GitHub アカウント(machine user)を分けることを推奨する(P1)。** 同じアカウントで動かすと、`approved:*` を付けたのが人間かエージェントかを CI で区別できない。bot アカウントを collaborator として追加し、そのアカウントの fine-grained PAT をエージェントに渡す。これで「付与者 = オーナー本人」の検証が意味を持つ。
@@ -78,18 +85,9 @@ Project v2 のフィールド: `Status` / `Score` / `Expected gain` / `Confidenc
 
 ---
 
-## 3. 共通原則(AGENTS.md に置く、これだけ)
+## 3. 共通原則
 
-1. **状態は GitHub に置く。** 決定・結果・学びは Issue / PR / Project / Wiki に残し、会話にだけ残さない。
-2. **1 Issue = 1 仮説、1 PR = 1 実験。** 棄却した結果も `result:*` を付けて close し、Wiki に一行残す。
-3. **スコアは評価ハーネスの出力だけ。** 主張する数値には `experiments/<id>/metrics.json` を伴わせる。
-4. **評価の土台は人間の承認なしに変えない。** 対象は評価ハーネス、CV 分割、`COMPETITION.md`。
-5. **コミットしないもの:** 競技データ(CC BY-NC)、モデルの重み、秘密情報。
-6. **GPU を使う処理はキュー経由で実行する。**
-7. **`approved:*` ラベルの付与、merge、Kaggle 提出は人間が行う。**
-8. **CI が赤い PR はレビューに回さない。** CI を通すのは作業者の責任とする。
-
-> 判断の細則(コーディング規約、実験の進め方、調査の深さなど)は各ロールのファイルに書く。
+正本は [AGENTS.md](../AGENTS.md#共通原則) の 10 項目。ここには複製しない(二重管理を避ける)。判断の細則は各ロールのファイルに書く。
 
 ---
 
@@ -165,47 +163,8 @@ wiki/                     # 知識ベース(Research/ Science/ Experiment-Log.md
 
 ---
 
-## 8. 実行環境とスマホからの操作
+## 8. 未決事項
 
-| 手段 | 用途 | 備考 |
-|---|---|---|
-| **Claude Code Remote Control** | 外出先からローカルの Claude セッションを操作する | `claude --remote-control` またはセッション内で `/remote-control`。Claude アプリの Code タブから接続する。PC は起動したままにする |
-| **Codex(ChatGPT モバイル ↔ Windows の Codex アプリ)** | 外出先からローカルの Codex を操作する | ホスト側の Codex アプリの Settings > Connections で設定する。同じアカウントでログインし、PC をスリープさせない |
-| **GitHub モバイル + self-hosted runner** | Issue / PR にラベルやメンションを付けて、ローカル GPU 機でエージェントを起動する | Private リポジトリ限定で使う。runner は WSL2 上で専用ユーザーとして動かす |
-| **Tailscale + SSH + tmux(予備)** | 上記が使えないときや、ログ・GPU の確認 | スマホから Termius などで接続する |
-
-**決定: WSL2(Ubuntu)+ CUDA** で、開発・学習・runner・GPU キューを統一する。
-
-WSL2 のセットアップ手順(Ubuntu は未導入。現状は docker-desktop のディストリビューションのみ):
-1. PowerShell(管理者)で `wsl --install -d Ubuntu-24.04` を実行し、ユーザーを作成する
-2. NVIDIA ドライバーは **Windows 側だけ**を最新にする(WSL 内に Linux 用ドライバーは入れない)。WSL 内で `nvidia-smi` が通ることを確認する
-3. WSL 内に以下を入れる:`git gh tmux task-spooler`(GPU キュー)、`uv`、Node.js(Codex CLI 用)、Claude Code、Codex CLI
-4. RTX 5060 Ti(Blackwell)は **CUDA 12.8 以降のビルドの PyTorch** が必要
-5. リポジトリは `~/work/CASMI-2026` に clone する(`/mnt/c` 配下は I/O が遅い)
-6. Claude は tmux 内で `claude --remote-control` を起動する。Codex は Windows の Codex アプリから WSL / SSH ホストとして接続する(アプリ側の対応状況はセットアップ時に確認する)
-7. 夜間は Windows の電源設定でスリープを無効にする。`.wslconfig` でメモリの上限を設定する
-
----
-
-## 9. 段階導入(2週間で銅メダルを狙う前提)
-
-| 日付 | フェーズ | 内容 |
-|---|---|---|
-| 12/1 | **P0 土台** | **エントリー**、Private リポジトリ、AGENTS.md、COMPETITION.md、labels、最小 CI(lint・テスト・データ防止)、評価ハーネスと CV、最強の公開 Notebook の再現をベースラインにして初回提出 |
-| 12/2–3 | **P1 半自動** | ロールのファイル、`run-agent.sh`、GPU キュー、Remote Control と Codex の接続、self-hosted runner と `run:*` の起動 |
-| 12/3–13 | **ループ運用** | 外側は1日1回、内側は昼夜とも回す。後半は再ランキングやアンサンブルなど確実な改善を優先する |
-| 12/13–14 | **最終選択** | 人間が2本を選ぶ |
-| 12/15〜 | **基盤化** | テンプレートとして切り出し、/retro で振り返る |
-
-> P2(夜間の完全自動スケジュール実行)は、P1 が安定してから導入する。
-
----
-
-## 10. 決定ログ / 未決事項
-
-- [x] GitHub は Free プラン → 知識は `wiki/` フォルダ、merge 前の CI 確認は人間が行う(2026-11-30)
-- [x] 開発環境は WSL2 に統一(2026-11-30)
-- [x] エントリー済み(2026-11-30)
-- [ ] エージェント用 bot アカウントを作るか(P1)
+- [ ] エージェント用 bot アカウントを作るか(§1.3)
 - [ ] `gh auth refresh -s project`(Project v2 の操作に必要。現在のトークンには project スコープがない)
 - [ ] `COMPETITION.md` の「要確認」項目を公式ページで埋める

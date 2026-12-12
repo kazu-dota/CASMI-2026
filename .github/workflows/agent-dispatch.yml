@@ -35,4 +35,8 @@ jobs:
         run: |
           cd "${AGENT_REPO_DIR:?set AGENT_REPO_DIR in the runner .env}"
           git fetch -q origin && git checkout -q main && git pull -q --ff-only
-          scripts/run-agent.sh "${LABEL#run:}" "$NUMBER"
+          if [[ "$LABEL" == "run:idea-review" ]]; then
+            scripts/idea-review.sh "$NUMBER"   # scientist -> data-scientist (-> author -> round 2)
+          else
+            scripts/run-agent.sh "${LABEL#run:}" "$NUMBER"
+          fi

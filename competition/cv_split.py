@@ -15,9 +15,14 @@ N_FOLDS = 5
 SALT = "casmi2026-v1"  # changing this reshuffles every fold -> protected
 
 
+def fold_of_key(key14: str, n_folds: int = N_FOLDS) -> int:
+    """Fold of an InChIKey14 (use the `inchikey14` column of train.parquet directly)."""
+    digest = hashlib.sha256(f"{SALT}:{key14}".encode()).hexdigest()
+    return int(digest, 16) % n_folds
+
+
 def fold_of(smiles: str, n_folds: int = N_FOLDS) -> int:
     key = inchikey14(smiles)
     if key is None:
         raise ValueError(f"unparsable SMILES: {smiles!r}")
-    digest = hashlib.sha256(f"{SALT}:{key}".encode()).hexdigest()
-    return int(digest, 16) % n_folds
+    return fold_of_key(key, n_folds)

@@ -3,6 +3,8 @@ name: lifecycle
 on:
   issues:
     types: [labeled]
+  issue_comment:
+    types: [created, edited]
   pull_request:
     types: [opened, ready_for_review, closed]
 concurrency:
@@ -22,6 +24,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           APPROVERS: ${{ vars.APPROVERS }}
         run: python3 scripts/lifecycle.py approve
+
+  idea-review:
+    # Aggregates scientist / data-scientist verdicts (.agents/protocols/idea-review.md).
+    if: >-
+      github.event_name == 'issue_comment' &&
+      !github.event.issue.pull_request &&
+      contains(github.event.comment.body, 'idea-review')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/lifecycle.py comment
 
   pr-state:
     if: github.event_name == 'pull_request'
