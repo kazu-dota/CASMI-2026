@@ -11,6 +11,7 @@ from competition.eval_impl import METRIC
 from competition.kaggle.generation.audit import EXP
 from competition.kaggle.guarded_fusion.guard import read_candidates
 from harness.eval.run import main as evaluate
+from harness.eval.run import write_metrics
 
 
 def compare(cv, control, trial):
@@ -53,7 +54,7 @@ def compare(cv, control, trial):
                 "--truth",
                 str(out / "truth.csv"),
                 "--exp-id",
-                EXP if label == "after" else EXP + "/before",
+                EXP + "/artifacts/" + label,
                 "--note",
                 f"#78 external replay {label}, n=186, not standard CV; training overlap unknown",
             ]
@@ -80,8 +81,27 @@ def compare(cv, control, trial):
         delta=delta.mean(),
         ci95=np.quantile(means, [0.025, 0.975]).tolist(),
     )
+    combine_scores(out)
     print(report)
     (dest / "comparison.json").write_text(json.dumps(report, indent=2) + "\n")
+
+
+def combine_scores(out):
+    """外部186分子の統合評価だけを主指標にする。"""
+    scores = {}
+    for label in ("after", "before", "ext", "val_np"):
+        raw = json.loads((out / label / "metrics.json").read_text())
+        prefix = {"after": "", "before": "control/", "ext": "gen_ext/", "val_np": "gen_val_np/"}[
+            label
+        ]
+        scores.update({prefix + k: v for k, v in raw["scores"].items()})
+    write_metrics(
+        EXP,
+        METRIC,
+        scores[METRIC.name],
+        scores,
+        "External 186 replay, not standard CV. control=#80. gen_* are masked generation only.",
+    )
 
 
 if __name__ == "__main__":

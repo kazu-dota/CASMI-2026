@@ -117,7 +117,7 @@ def audit(train, source, filename, label, out, edits):
             "--truth",
             str(dst / "truth.csv"),
             "--exp-id",
-            EXP + "/" + label,
+            EXP + "/artifacts/" + label,
             "--note",
             "generator alone, first 25, no neural reranking; masked " + label,
         ]
