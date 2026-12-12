@@ -1,0 +1,18 @@
+{
+  "exp_id": "87-spectrum-generation/before",
+  "metric": "mrr@25",
+  "higher_is_better": true,
+  "cv": 0.6602437951394308,
+  "scores": {
+    "mrr@25": 0.6602437951394308,
+    "n": 186.0,
+    "n_missing": 0.0,
+    "hit@1": 0.521505376344086,
+    "hit@5": 0.8118279569892473,
+    "hit@10": 0.8709677419354839,
+    "hit@25": 0.9354838709677419
+  },
+  "git_sha": "793512190a3e6feb1c9305c52a21734305bf1904",
+  "created_at": "2026-12-12T14:44:33+00:00",
+  "note": "#78 external replay before, n=186, not standard CV; training overlap unknown"
+}

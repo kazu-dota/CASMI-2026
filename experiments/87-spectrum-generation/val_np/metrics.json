@@ -1,0 +1,18 @@
+{
+  "exp_id": "87-spectrum-generation/val_np",
+  "metric": "mrr@25",
+  "higher_is_better": true,
+  "cv": 0.20385531135531137,
+  "scores": {
+    "mrr@25": 0.20385531135531137,
+    "n": 250.0,
+    "n_missing": 59.0,
+    "hit@1": 0.148,
+    "hit@5": 0.276,
+    "hit@10": 0.296,
+    "hit@25": 0.308
+  },
+  "git_sha": "793512190a3e6feb1c9305c52a21734305bf1904",
+  "created_at": "2026-12-12T14:09:01+00:00",
+  "note": "generator alone, first 25, no neural reranking; masked val_np"
+}

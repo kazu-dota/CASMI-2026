@@ -1,0 +1,16 @@
+{
+  "n": 913,
+  "old_n": 374,
+  "old": 9,
+  "acyl_n": 464,
+  "acyl": 15,
+  "exchange_n": 480,
+  "exchange": 11,
+  "two_step_n": 0,
+  "two_step": 0,
+  "any": 20,
+  "n_queries": 186,
+  "generated": 62,
+  "new_only": 16,
+  "old_only": 5
+}

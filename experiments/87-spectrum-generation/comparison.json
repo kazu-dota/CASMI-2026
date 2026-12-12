@@ -1,0 +1,19 @@
+{
+  "queries": 186,
+  "errors": 0,
+  "generated": 913,
+  "proposed": 59,
+  "inserted": 36,
+  "changed": 38,
+  "outside_insertions_changed": 2,
+  "recovered": 0,
+  "displaced": 2,
+  "wins": 0,
+  "losses": 3,
+  "ties": 183,
+  "delta": -0.00045570916538658474,
+  "ci95": [
+    -0.0011264720942140295,
+    0.0
+  ]
+}
