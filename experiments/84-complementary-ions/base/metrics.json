@@ -1,0 +1,29 @@
+{
+  "exp_id": "84-complementary-ions/base",
+  "metric": "mrr@25",
+  "higher_is_better": true,
+  "cv": 0.6602437951394308,
+  "scores": {
+    "mrr@25": 0.6602437951394308,
+    "n": 186.0,
+    "n_missing": 0.0,
+    "hit@1": 0.521505376344086,
+    "hit@5": 0.8118279569892473,
+    "hit@10": 0.8709677419354839,
+    "hit@25": 0.9354838709677419,
+    "paired_mrr@25": 0.7945601851851852,
+    "paired_n": 72.0,
+    "paired_n_missing": 0.0,
+    "paired_hit@1": 0.6527777777777778,
+    "paired_hit@5": 0.9444444444444444,
+    "paired_hit@10": 0.9722222222222222,
+    "paired_hit@25": 0.9861111111111112,
+    "changed": 0,
+    "top1_changed": 0,
+    "improved": 0,
+    "worsened": 0
+  },
+  "git_sha": "4b7bfba3fc1bb358fb113989fc2ec692beaddddf",
+  "created_at": "2026-12-12T13:47:40+00:00",
+  "note": "#78 external 186, #80 candidates, base"
+}
