@@ -1,0 +1,18 @@
+{
+  "exp_id": "80-guarded-fusion/before",
+  "metric": "mrr@25",
+  "higher_is_better": true,
+  "cv": 0.6550087673237579,
+  "scores": {
+    "mrr@25": 0.6550087673237579,
+    "n": 186.0,
+    "n_missing": 0.0,
+    "hit@1": 0.521505376344086,
+    "hit@5": 0.7956989247311828,
+    "hit@10": 0.8655913978494624,
+    "hit@25": 0.9354838709677419
+  },
+  "git_sha": "18211141ff971bbfa01e61f1afe30ecaf15f95d4",
+  "created_at": "2026-12-12T02:16:01+00:00",
+  "note": "#78 external 186 paired replay before, training overlap unknown"
+}
