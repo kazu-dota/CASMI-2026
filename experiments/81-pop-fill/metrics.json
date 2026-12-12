@@ -1,0 +1,33 @@
+{
+  "exp_id": "81-pop-fill",
+  "metric": "mrr@25",
+  "higher_is_better": true,
+  "cv": 0.6550087673237579,
+  "scores": {
+    "f531/mrr@25": 0.6550087673237579,
+    "f531/weak_rr_r1": 36.0,
+    "f531/weak_rr_r2": 2.0,
+    "f531/weak_rr_r3_25": 2.119022644022644,
+    "v1/mrr@25": 0.6596619993963447,
+    "v1/up": 10.0,
+    "v1/down": 4.0,
+    "v1/gain": 0.010516007290200838,
+    "v1/loss": -0.005862775217613928,
+    "v1/rank1_changed": 0.0,
+    "v2/mrr@25": 0.658742473880045,
+    "v2/up": 9.0,
+    "v2/down": 3.0,
+    "v2/gain": 0.005833040913686076,
+    "v2/loss": -0.0020993343573988735,
+    "v2/rank1_changed": 0.0,
+    "v3/mrr@25": 0.6637096401209304,
+    "v3/up": 25.0,
+    "v3/down": 11.0,
+    "v3/gain": 0.016033491598007727,
+    "v3/loss": -0.00733261880083512,
+    "v3/rank1_changed": 0.0
+  },
+  "git_sha": "1efe306808ded0ce882c0c78723de3c4f6e271e4",
+  "created_at": "2026-12-12T02:22:10+00:00",
+  "note": "replay of the added cell on the f531-CV external set (186 molecules); not the hidden regime (answers are always in the table; weak lists hold answers at ranks 2-25). cv = f531 as is"
+}
