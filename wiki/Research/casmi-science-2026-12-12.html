@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CASMI 2026｜質量スペクトルから分子構造を絞り込む</title>
+<style>
+:root{--bg:#f7f6f0;--ink:#132f39;--mut:#49606a;--line:#c6d1cd;--pos:#00766a;--neg:#b34727}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 "Yu Gothic UI","Hiragino Sans",sans-serif;font-feature-settings:"palt";letter-spacing:.024em}
+main,header,footer{width:min(1080px,90%);margin:auto}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+header{padding:24px 0;border-bottom:2px solid var(--ink)}nav{font-size:14px}a{color:var(--pos);text-underline-offset:4px}b,strong{font-weight:700}
+.meta,small,th,button{font:600 13px/1.55 "Consolas","Yu Gothic UI",sans-serif;letter-spacing:.05em}small{color:var(--mut)}.meta{color:var(--pos);letter-spacing:.1em}
+section{padding:42px 0;border-bottom:1px solid var(--line)}h1,h2,h3,p{margin:0 0 15px}h1,h2{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;line-height:1.45;letter-spacing:.02em}h1{font-size:clamp(30px,4.1vw,50px);margin-top:14px}h2{font-size:clamp(24px,3vw,34px);margin-top:10px}h3{font-size:19px}p{max-width:53em}p:last-child{margin-bottom:0}
+.hero{display:grid;grid-template-columns:1.65fr 1fr;gap:5%;align-items:center}.lead{font-size:18px}.result{background:#103a41;color:white;padding:26px;border-radius:3px}.result small{color:#c2e2dd}.value{font:normal clamp(42px,5vw,62px)/1.35 Georgia,serif;color:#8fe2cc}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:24px 0}.steps article{border-top:3px solid var(--pos);padding-top:15px}article p{font-size:15px}
+figure{margin:24px 0;padding:22px;background:white;border:1px solid var(--line)}figcaption{font-size:14px;color:var(--mut);margin-top:12px}svg{width:100%;height:auto;display:block}svg text{font-family:Consolas,sans-serif;letter-spacing:0}button{padding:8px 12px;border:1px solid var(--line);color:var(--ink);background:white;cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:white}button:focus-visible{outline:3px solid #c09a35}.chart{display:flex;align-items:stretch;height:210px;gap:4px;margin:14px 0 6px;background:linear-gradient(transparent 49.7%,#98aaa9 49.7% 50.3%,transparent 50.3%)}
+.chart button{flex:1;position:relative;min-width:0;background:none;padding:0;border:0}.chart i{position:absolute;left:2%;width:96%;background:var(--pos);bottom:50%}.chart .loss i{background:var(--neg);bottom:auto;top:50%}.chart button:hover,.chart button:focus{background:#e6eeeb}.pos{color:var(--pos)}.neg{color:var(--neg)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right}th,td{padding:10px 6px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--mut)}.math{background:#e2eee9;padding:16px 19px;font:17px/1.7 Cambria,Georgia,serif;overflow-wrap:anywhere}.note{border-left:3px solid var(--neg);padding-left:18px;margin-top:20px}details{margin-top:20px}summary{cursor:pointer;font-weight:bold;color:var(--pos)}details p{margin:10px 0}footer{padding:27px 0 50px;font-size:14px;color:var(--mut)}.bar{height:16px;display:flex;gap:2px;margin:14px 0}.bar span{background:#174e55}.bar span:nth-child(2){background:#429b8b}.bar span:last-child{background:#b7c5c0}
+@media(max-width:760px){.hero,.grid,.steps{grid-template-columns:1fr;gap:20px}section{padding:29px 0}figure{padding:14px}.chart{gap:2px;height:158px}body{font-size:15px}.lead{font-size:16px}th,td{padding:7px 3px;font-size:13px}.result{padding:18px}nav{gap:12px}}
+@media print{body{font-size:10pt;background:white}main,header,footer{width:100%}nav{display:none}section{padding:15px 0}figure,article,table,.result,.grid{break-inside:avoid}*{print-color-adjust:exact}h1{font-size:26pt}h2{font-size:18pt}details>*{display:block}}
+</style></head><body>
+<header><b>CASMI 2026　/　研究報告</b><nav><a href="#design">検証設計</a><a href="#results">結果</a><a href="#dual">追加実験</a><a href="#limits">限界</a></nav></header>
+<main>
+<section class="hero"><div><div class="meta">LC–MS/MS　·　2026.12.12　JST</div>
+<h1>質量スペクトルから<br>分子構造を絞り込む</h1>
+<p class="lead">1位の候補を固定したまま、正解を上位に近づけられるか。外部の天然物186分子で、12モデルの予測を組み合わせると、正解が上位5件に入る分子は148件から151件に増えた。</p></div>
+<div class="result"><small>MRR@25 の差　/　#80 − 基準</small><div class="value">+0.00524</div><b>MRR@25　0.65501 → 0.66024</b>
+<svg viewBox="0 0 320 90" role="img" aria-label="平均差の95%区間はプラス0.00054からプラス0.01083"><path d="M20 48H300 M60 9V56" stroke="#87a9a8" stroke-dasharray="3 3"/><path stroke="#92ead2" stroke-width="3" d="M70.8 31H276.6 M70.8 24V38 M276.6 24V38"/><circle cx="164.7" cy="31" r="6" fill="white"/><g fill="#d2e9e7" text-anchor="middle" font-size="13"><text x="60" y="71">0</text><text x="160" y="71">+0.005</text><text x="260" y="71">+0.010</text></g></svg>
+<small>分子単位の対応付きブートストラップ<br>95%区間　+0.00054 〜 +0.01083</small></div></section>
+<section id="design"><span class="meta">01　/　QUESTION &amp; DESIGN</span><h2>同じ候補を、どの順に提示するか</h2>
+<p>CASMIでは、未知分子のタンデム質量スペクトルから、構造を表す文字列（SMILES）を分子ごとに最大25件返す。同じ分子式の異性体が複数残るため、前駆体の質量に加え、断片イオンの現れ方を順位付けに使う。</p>
+<div class="steps"><article><h3>① 候補を生成する</h3><p>基準系 f531 は、参照スペクトルとの一致、構造データベースの検索、類似分子の構造変換を組み合わせる。実験では #78 で保存した最終候補を再利用した。</p></article>
+<article><h3>② 12モデルで再評価する</h3><p>既存4モデルは構造から予測した断片と観測を照合する。追加8モデルは分子指紋や分子グラフ、ピークと原子の対応などを利用する。各群を45%と55%で統合する。</p></article>
+<article><h3>③ 2〜25位を並べ替える</h3><p>ライブラリ一致度が0.80未満で候補が3件以上の173分子を対象とした。全186分子で1位と候補集合が変わらないことを確認し、対象外も集計に含めた。</p></article></div>
+<details><summary>順位付けの数式と評価指標</summary>
+<p>元の順位を r（1始まり）とする。分子内で標準化した4モデル群と8モデル群のスコアを z₄、z₈ とする。0.45 z₄ + 0.55 z₈ を再標準化した値と、各モデル内の順位の逆数を用いる順位融合値（RRF、定数4）を 3 対 1 で混合し、再標準化した値を S とする。</p>
+<p class="math">#80　score(r) = −ln(r) + 0.31 S</p><p>2位以下をスコアの降順に並べる。評価時はRDKitで互変異性体を正規化し、InChIKeyの先頭14文字を比較する。手元の評価では同一キーの最初の候補だけを残す。立体配置まで同定できたかは判定しない。</p>
+<p>各分子の得点は正解順位の逆数で、25位圏外は0点。全分子の平均が MRR@25 となる。正解が4位から2位に上がると、その分子は0.25点から0.50点になる。</p></details></section>
+<section id="results"><div class="meta">02　/　PAIRED RESULTS</div><h2>どの分子が平均を動かしたか</h2>
+<div class="grid"><div><p>基準系で正解が1位だった97分子と、圏外だった12分子は、今回の操作で得点が変わらない。改善の余地があるのは、正解が2〜25位にあった77分子に限られる。</p>
+<div class="bar" role="img" aria-label="1位97、2位から25位77、圏外12"><span style="flex:97"></span><span style="flex:77"></span><span style="flex:12"></span></div><small>1位 97　／　2〜25位 77　／　圏外 12</small></div>
+<table><thead><tr><th>指標</th><th>基準 f531</th><th>融合 #80</th></tr></thead><tbody>
+<tr><td>MRR@25</td><td>0.65501</td><td><b class="pos">0.66024</b></td></tr>
+<tr><td>上位1件</td><td>97</td><td>97</td></tr><tr><td>上位5件</td><td>148</td><td><b class="pos">151</b></td></tr><tr><td>上位10件</td><td>161</td><td>162</td></tr><tr><td>上位25件</td><td>174</td><td>174</td></tr></tbody></table></div>
+<figure><div class="row"><b>分子ごとの逆順位の差</b><div><button id="byDelta" aria-pressed="true">差の大きい順</button><button id="byRank" aria-pressed="false">元の順位順</button></div></div>
+<div class="row"><small class="pos">＋ 改善 15</small><small>同順位 161（図では省略）</small><small class="neg">− 悪化 10</small></div>
+<div id="plot" class="chart"></div><div id="readout" aria-live="polite"></div>
+<figcaption>棒1本が1分子。中央線を0として上下を同じ縮尺で表示。棒を選ぶと順位と得点差を確認できる。順位が変わった25分子の得点差を合計し、全186分子で割ると平均差になる。</figcaption>
+<noscript>改善15分子、悪化10分子、同順位161分子。個別の順位を見るにはJavaScriptを有効にしてください。</noscript></figure>
+<p>173分子で候補の順序が変わり、124分子では上位5件の並びも変わった。正解が上位5件に入る分子の純増は3件で、候補リストの変化量と正解率の変化量には隔たりがある。</p></section>
+<section id="dual"><div class="meta">03　/　EXPERIMENT 83</div><h2>両方のモデル群が支持する構造を優先する</h2>
+<p>一方のモデル群だけが極端に高い値を出すと、重み付き平均も高くなる。そこで両群の標準化スコアの小さい方が正のときだけ、その値に応じて加点する。係数と上限は評価前に固定した。</p>
+<div class="math">#83　score = score<sub>80</sub> + 0.31 × max(0, min(z₄, z₈, 2))</div>
+<div class="grid" style="margin-top:20px"><article><h3>計算例</h3><p>z₄ が +1.5、z₈ が +0.6 なら、追加点は 0.31 × 0.6 = <b>0.186</b>。z₈ が −0.2 なら0点。加点の上限は0.62で、1位は動かさない。これは順位付け用の値で、正解確率を表さない。</p></article>
+<article><h3>比較の条件</h3><p>同じ186分子で #80 と #83 の正解順位を比較する。4モデルと8モデルがそろった場合だけ加点する。両群とも同じスペクトルに依存しており、合意が独立した証拠になるとは限らない。</p></article></div>
+<div class="note" id="update"><b>結果　#80 との差は +0.00011。改善の方向は定まらない。</b>
+<p>MRR@25 は 0.66024 から 0.66036 に変化した。分子単位の対応付きブートストラップ95%区間は −0.00262 〜 +0.00267 で、0を含む。正解順位は6分子で改善し、7分子で悪化、173分子で同じだった。</p>
+<p>上位5件の並びは87分子で変わったが、上位5件に正解を含む分子は両方とも151件。上位10件では162件から163件に増えた。この結果だけで #83 を #80 より優先する根拠は弱い。</p></div>
+<figure><b>平均差と95%区間を同じ目盛りで比較</b>
+<svg viewBox="0 0 560 159" role="img" aria-label="実験80は基準からプラス0.00524で区間は正の範囲。実験83は実験80からプラス0.00011で区間はゼロを含む">
+<g stroke="#d0d9d6"><path d="M260 12V120 M380 12V120 M500 12V120 M140 12V120 M116 120H548"/></g>
+<path stroke="#253e45" stroke-dasharray="4" d="M260 12V120"/>
+<g stroke="#00766a" stroke-width="3"><path d="M272.91 37H520.04 M272.91 30V44 M520.04 30V44"/><circle cx="385.64" cy="37" r="5" fill="#00766a"/></g>
+<g stroke="#536473" stroke-width="3"><path d="M197.14 88H324 M197.14 81V95 M324 81V95"/><circle cx="262.70" cy="88" r="5" fill="#536473"/></g>
+<g fill="#14323c" font-size="16"><text x="3" y="42">#80 − f531</text><text x="3" y="93">#83 − #80</text><g text-anchor="middle"><text x="140" y="145">−0.005</text><text x="260" y="145">0</text><text x="380" y="145">+0.005</text><text x="500" y="145">+0.010</text></g></g></svg>
+<figcaption>点は MRR@25 の平均差、横線は95%区間。上段は12モデル融合全体の効果、下段は両群の支持に対する追加点の効果を示す。比較元が異なる。</figcaption></figure></section>
+<section id="limits"><div class="meta">04　/　INTERPRETATION</div><h2>どこまで一般化できるか</h2>
+<div class="grid"><article><h3>標本の選び方</h3><p>外部のGNPS由来ライブラリから、天然物知識表に収載され、競技の訓練集合と構造が重ならない分子を選んだ。付加イオンは [M+H]⁺ または [M−H]⁻、前駆体の理論値とのずれは5 ppm以内。114分子は1スペクトル、72分子は2スペクトルで、合計258スペクトル。</p>
+<p>同一構造の一部参照スペクトルを除外したが、公開モデルが学習時にこれらの構造を見たかは不明。知識表にない分子の探索性能はこの評価では測れない。</p></article>
+<article><h3>機器と評価の違い</h3><p>元の測定には複数の装置が使われている。検証時は処理経路をそろえるため、装置欄を timsTOF、欠損していた衝突エネルギーを一律40 eVに設定した。実際の測定条件を再現したわけではない。</p>
+<p>95%区間は同じ分子の前後を組にして復元抽出した1万回の平均差から求めた（seed 80）。装置差や標本選択の偏り、モデルの学習履歴による不確かさは含まない。</p></article></div>
+<div class="note"><b>Kaggle での確認状況　2026-12-12 13:31 JST</b><p>これまでの自己最高は Public 0.531。実験 #80（提出 ID 59731521）は採点待ち。 公開の動作確認用400行では12分子のみを推論し、残る388行には仮値が入る。採点時には隠しデータで再実行される。公開順位表の値と外部186分子での得点は直接比較できない。</p></div>
+<details><summary>関連実験と再現の手掛かり</summary><p>#78 では、確信度が低い54分子のうち、正解が26〜200位に残る分子は3件だった。そこで #80 と #83 では上位25件の順位に着目した。別案の #81 は登録数順の候補を補充する。検証分子を知識表から選んでいるため、その表の活用が有利になる可能性がある。</p>
+<p>候補生成部分は #78 の保存済み出力を再利用した。標準の交差検証や、全工程を再学習した比較ではない。実験 #80 と #83 には同一の外部標本を使っており、追試には別の標本が必要になる。実験 #80 の比較元CSVと #78 の最終予測はSHA-256で一致した。</p></details></section>
+</main><footer><b>資料・実装</b>　<a href="https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra">競技概要</a>　<a href="https://www.kaggle.com/code/mizeroluckygall/casmi26-twelve-model-rank-2-25-fusion">12モデル融合の公開実装</a>　<a href="https://github.com/kazu-dota/CASMI-2026/pull/79">#78 検証集合</a>　<a href="https://github.com/kazu-dota/CASMI-2026/tree/42c73605f914b42c8bd03713065f85c26c9b51cf/experiments/80-guarded-fusion">#80 評価記録</a>　<a href="https://github.com/kazu-dota/CASMI-2026/pull/82">#81 候補補充</a>　<a href="https://github.com/kazu-dota/CASMI-2026/issues/83">#83 仮説</a>　<a href="https://github.com/kazu-dota/CASMI-2026/tree/exp/83-dual-support/experiments/83-dual-support">#83 評価記録</a><p>リポジトリの閲覧には権限が必要な場合があります。本文と図はオフラインで閲覧できます。</p></footer>
+<script>
+const pairs=[[3, 2], [3, 2], [3, 6], [4, 3], [4, 3], [4, 5], [5, 4], [6, 2], [6, 5], [7, 4], [7, 6], [8, 7], [8, 9], [9, 6], [10, 5], [11, 17], [11, 20], [12, 14], [13, 14], [13, 15], [14, 8], [15, 18], [17, 11], [20, 22], [24, 18]].map(([a,b])=>({a,b,d:1/b-1/a}));
+const peak=Math.max(...pairs.map(p=>Math.abs(p.d)));
+const el=id=>document.getElementById(id);
+function render(rank){
+el('byRank').setAttribute('aria-pressed',String(rank));el('byDelta').setAttribute('aria-pressed',String(!rank));
+const list=pairs.slice().sort((x,y)=>rank?x.a-y.a||x.b-y.b:y.d-x.d);
+el('plot').replaceChildren();
+list.forEach(({a,b,d},index)=>{
+const bar=document.createElement('button'),rect=document.createElement('i');
+bar.className=d>0?'gain':'loss';rect.style.height=(48*Math.abs(d)/peak)+'%';
+const label=a+'位 → '+b+'位　逆順位の差 '+(d>0?'+':'−')+Math.abs(d).toFixed(4);
+bar.title=label;bar.setAttribute('aria-label',label);bar.append(rect);
+const show=()=>el('readout').textContent=label;
+bar.onmouseenter=bar.onfocus=bar.onclick=show;if(!index)show();el('plot').append(bar);
+})}
+el('byRank').onclick=()=>render(true);el('byDelta').onclick=()=>render(false);render(false);
+</script></body></html>
