@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from competition.chem import inchikey14, inchikey14_many
+from competition import chem
 from competition.eval_impl import METRIC
 from competition.kaggle.generation.audit import EXP
 from competition.kaggle.generation.budget import blind_choices, collect, external_choices
@@ -99,11 +99,11 @@ def blind(folder):
     }
     # ハッシュの一例だけに依存せず、構造キーから均等に2件選ぶときの期待値も求める。
     smiles = sorted({sm for row in records.values() for sm in row["matches"]})
-    keys = dict(zip(smiles, inchikey14_many(smiles, workers=4), strict=True))
+    keys = dict(zip(smiles, chem.inchikey14_many(smiles, workers=4), strict=True))
     stats = []
     for mid, target in truth.items():
         available = {keys[sm] for sm in records[mid]["matches"]} - {None}
-        possible = inchikey14(target) in available
+        possible = chem.inchikey14(target) in available
         expected = min(1, 2 / len(available)) if possible else 0.0
         actual = bool(METRIC.rank_of_answer(choices[mid]["evidence"], target))
         stats.append((mid, possible, expected, actual))
