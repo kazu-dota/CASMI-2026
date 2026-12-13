@@ -58,9 +58,9 @@ def swap(items, active):
     return [items[1], items[0], *items[2:]] if active else items
 
 
-def paired(before, after, changed):
+def paired(before, after, changed, seed=89):
     delta = np.array([1 / (after[m] or np.inf) - 1 / (r or np.inf) for m, r in before.items()])
-    means = np.random.default_rng(89).choice(delta, (10000, len(delta))).mean(axis=1)
+    means = np.random.default_rng(seed).choice(delta, (10000, len(delta))).mean(axis=1)
     return dict(
         changed=changed,
         wins=int((delta > 0).sum()),
@@ -77,6 +77,12 @@ def run_group(label, queries, masked, evidence, base, truth_file, dest):
         raise ValueError("unexpected candidate or evidence IDs")
     parents = find_parents(masked, queries)
     flags = {m: decisions(v, parents.get(m, []), shield[m]) for m, v in base.items()}
+    return evaluate_flags(label, base, flags, truth_file, dest)
+
+
+def evaluate_flags(label, base, flags, truth_file, dest):
+    if base.keys() != flags.keys():
+        raise ValueError("unexpected decision IDs")
     print(label, "single, double", np.sum(list(flags.values()), axis=0), flush=True)
     truth = load_truth(truth_file)
     if truth.keys() != base.keys():
@@ -99,9 +105,9 @@ def run_group(label, queries, masked, evidence, base, truth_file, dest):
                 "--truth",
                 str(truth_file),
                 "--exp-id",
-                f"{EXP}/artifacts/{label}/{mode}",
+                f"{dest.name}/artifacts/{label}/{mode}",
                 "--note",
-                "analog vote " + label,
+                dest.name + " " + label,
             ]
         )
         result = json.loads((path / "metrics.json").read_text())["scores"]
@@ -110,7 +116,9 @@ def run_group(label, queries, masked, evidence, base, truth_file, dest):
         if not idx:
             original = ranks
         else:
-            comparisons[mode] = paired(original, ranks, sum(rows[m] != base[m] for m in rows))
+            comparisons[mode] = paired(
+                original, ranks, sum(rows[m] != base[m] for m in rows), int(dest.name.split("-")[0])
+            )
     return scores, comparisons
 
 
