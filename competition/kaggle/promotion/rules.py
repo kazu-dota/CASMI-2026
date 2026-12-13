@@ -32,7 +32,7 @@ def decide(items, early, pre, post, promotion):
     return True, 0.80 <= cosine < 0.95 and structure(promoted) == first
 
 
-def decisions(work, base, trace, post_path=None):
+def decisions(work, base, trace, post_data):
     ev = pd.read_parquet(
         work / "frozen_candidate_evidence.parquet",
         columns=["molecule_id", "smiles", "baseline_rank"],
@@ -41,7 +41,7 @@ def decisions(work, base, trace, post_path=None):
     if not early.index.is_unique:
         raise ValueError("ambiguous baseline")
     pre = read_candidates((work / "submission_pre_apex_extlib.csv").read_bytes())
-    post = read_candidates((post_path or work / "submission_pre_uniq.csv").read_bytes())
+    post = read_candidates(post_data)
     if not (base.keys() == pre.keys() == post.keys()):
         raise ValueError("inconsistent stage IDs")
     return {
@@ -49,11 +49,13 @@ def decisions(work, base, trace, post_path=None):
     }
 
 
-def apply_audit(work, trace):
+def apply_audit(work, trace, post_data):
     path = work / "submission.csv"
     base = read_candidates(path.read_bytes())
-    flags = decisions(work, base, trace)
-    moved = {m for m, (_, active) in flags.items() if active}
+    moved = set()
+    if trace:
+        flags = decisions(work, base, trace, post_data)
+        moved = {m for m, (_, active) in flags.items() if active}
     if moved:
         tmp = path.with_suffix(".audit.tmp")
         with tmp.open("w", encoding="utf8", newline="") as out:

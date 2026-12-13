@@ -21,7 +21,7 @@ def restored(label, source, truth_file):
     trace = json.loads((folder / "trace.json").read_bytes())
     post = folder / "submission.csv"
     base = read_candidates(post.read_bytes())
-    flags = decisions(source, base, trace, post)
+    flags = decisions(source, base, trace, post.read_bytes())
     truth = load_truth(truth_file)
     correct = {m for m in trace if inchikey14(base[m][0]) == inchikey14(truth[m])}
     return dict(
@@ -52,7 +52,7 @@ def main(art, ext, val):
             else read_candidates((source / "submission.csv").read_bytes())
         )
         truth = art / label / "truth.csv"
-        flags = decisions(source, base, trace)
+        flags = decisions(source, base, trace, (folder / "submission.csv").read_bytes())
         result, comparison = evaluate_flags(label, base, flags, truth, DEST)
         scores.update(result)
         report[label] = dict(history=comparison["single"], protected=comparison["double"])

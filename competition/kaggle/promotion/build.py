@@ -52,13 +52,14 @@ def build(base, out):
         f"_body93 = _lz93.decompress(_b93.b85decode('{packed}'))\n"
         f"assert _hash93.sha256(_body93).hexdigest() == '{digest}'\n"
         "exec(compile(_body93, 'v66ag_source_cell_16', 'exec'), globals())\n"
+        "_stage93 = (ROOT / 'submission.csv').read_bytes()\n"
     )
     rules = Path(__file__).with_name("rules.py").read_text(encoding="utf8")
     # read_candidates is already included in the immediately preceding #80 guard.
     rules = rules.replace("from competition.kaggle.guarded_fusion.guard import read_candidates", "")
     rules += """
 try:
-    apply_audit(Path('/kaggle/working'), _promotions93)
+    apply_audit(Path('/kaggle/working'), _promotions93, _stage93)
 except Exception as _error93:
     if not globals().get('IS_RERUN', False):
         raise

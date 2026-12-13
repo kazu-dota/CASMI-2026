@@ -23,16 +23,24 @@ def test_atomic_swap(tmp_path):
     prefix = "molecule_id,smiles\na,"
     suffix = "\nb,CCO\n"
     path.write_text(prefix + "COC;CCO;C" + suffix)
-    (tmp_path / "submission_pre_uniq.csv").write_bytes(path.read_bytes())
+    stage = path.read_bytes()
     pre = tmp_path / "submission_pre_apex_extlib.csv"
     pre.write_text(prefix + "CCO;C" + suffix)
     pd.DataFrame(dict(molecule_id=["a"], smiles=["CCO"], baseline_rank=[1])).to_parquet(
         tmp_path / "frozen_candidate_evidence.parquet"
     )
-    apply_audit(tmp_path, {"a": (0.85, "COC")})
+    apply_audit(tmp_path, {"a": (0.85, "COC")}, stage)
     assert path.read_text() == prefix + "CCO;COC;C" + suffix
     before = path.read_bytes()
     pre.write_text(prefix + "CCO\n")
     with pytest.raises(ValueError, match="stage IDs"):
-        apply_audit(tmp_path, {})
+        apply_audit(tmp_path, {"a": (0.85, "COC")}, stage)
     assert path.read_bytes() == before
+
+
+def test_no_promotions_without_optional_stage_files(tmp_path):
+    path = tmp_path / "submission.csv"
+    original = b"molecule_id,smiles\na,CCO\n"
+    path.write_bytes(original)
+    apply_audit(tmp_path, {}, original)
+    assert path.read_bytes() == original
