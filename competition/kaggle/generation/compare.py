@@ -86,7 +86,7 @@ def compare(cv, control, trial):
     (dest / "comparison.json").write_text(json.dumps(report, indent=2) + "\n")
 
 
-def combine_scores(out):
+def combine_scores(out, *, budget=False):
     """外部186分子の統合評価だけを主指標にする。"""
     scores = {}
     for label in ("after", "before", "ext", "val_np"):
@@ -95,13 +95,16 @@ def combine_scores(out):
             label
         ]
         scores.update({prefix + k: v for k, v in raw["scores"].items()})
-    write_metrics(
-        EXP,
-        METRIC,
-        scores[METRIC.name],
-        scores,
-        "External 186 replay, not standard CV. control=#80. gen_* are masked generation only.",
-    )
+    note = "External 186 replay, not standard CV. control=#80. gen_* are masked generation only."
+    if budget:
+        for name in ("internal", "intersection", "evidence"):
+            label = "budget_" + name
+            raw = json.loads((out / "ext" / label / "metrics.json").read_text())
+            if raw["scores"]["n"] != scores["control/n"]:
+                raise ValueError("budget control size differs")
+            scores.update({label + "/" + k: v for k, v in raw["scores"].items()})
+        note += " budget_* replace only the last slot of #80 without neural rescoring."
+    write_metrics(EXP, METRIC, scores[METRIC.name], scores, note)
 
 
 if __name__ == "__main__":

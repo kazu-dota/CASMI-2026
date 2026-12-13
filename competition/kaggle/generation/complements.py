@@ -64,10 +64,10 @@ def molecule(smiles):
     return Chem.MolFromSmiles(smiles)
 
 
-def products(obs, anchors, fragments):
+def assemblies(obs, anchors, fragments):
+    """同じ構造を異なる部品から生成した経路も残す。"""
     if not 70 < obs.target < 1200:
-        return []
-    result = {}
+        return
     for kind, a, b in candidate_pairs(obs, anchors, fragments):
         left, right = molecule(a), molecule(b)
         if left is None or right is None:
@@ -85,8 +85,14 @@ def products(obs, anchors, fragments):
                 if Chem.GetFormalCharge(mol) or not obs.matches(MASS(mol)):
                     continue
                 sm = Chem.MolToSmiles(mol, isomericSmiles=False)
-                if sm not in result:
-                    result[sm] = rdMolDescriptors.CalcMolFormula(mol)
+                yield sm, mol, kind, left, right
             except (ValueError, RuntimeError):
                 continue
+
+
+def products(obs, anchors, fragments):
+    result = {}
+    for sm, mol, *_ in assemblies(obs, anchors, fragments):
+        if sm not in result:
+            result[sm] = rdMolDescriptors.CalcMolFormula(mol)
     return [{"smiles": sm, "formula": f} for sm, f in result.items()]
