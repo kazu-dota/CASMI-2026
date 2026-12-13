@@ -1,0 +1,68 @@
+{
+  "ext": {
+    "history": {
+      "changed": 15,
+      "wins": 9,
+      "losses": 0,
+      "delta": 0.024193548387096774,
+      "ci95": [
+        0.010752688172043012,
+        0.04032258064516129
+      ]
+    },
+    "protected": {
+      "changed": 13,
+      "wins": 9,
+      "losses": 0,
+      "delta": 0.024193548387096774,
+      "ci95": [
+        0.010752688172043012,
+        0.04032258064516129
+      ]
+    },
+    "multiplex": {
+      "n": 67,
+      "swaps": 13
+    },
+    "other": {
+      "n": 119,
+      "swaps": 0
+    },
+    "restored": {
+      "promotions": 69,
+      "correct": 40,
+      "history_demotes_correct": 35,
+      "protected_demotes_correct": 8,
+      "protected_recovers": 11
+    }
+  },
+  "val_np": {
+    "history": {
+      "changed": 17,
+      "wins": 17,
+      "losses": 0,
+      "delta": 0.034,
+      "ci95": [
+        0.02,
+        0.05
+      ]
+    },
+    "protected": {
+      "changed": 17,
+      "wins": 17,
+      "losses": 0,
+      "delta": 0.034,
+      "ci95": [
+        0.02,
+        0.05
+      ]
+    },
+    "restored": {
+      "promotions": 16,
+      "correct": 10,
+      "history_demotes_correct": 4,
+      "protected_demotes_correct": 4,
+      "protected_recovers": 6
+    }
+  }
+}
