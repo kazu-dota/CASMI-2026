@@ -1,0 +1,94 @@
+{
+  "external_slots": {
+    "internal": {
+      "nonempty": 173,
+      "proposals": 346,
+      "first": 0,
+      "second": 0,
+      "recovered": 0,
+      "displaced": 2
+    },
+    "intersection": {
+      "nonempty": 70,
+      "proposals": 130,
+      "first": 0,
+      "second": 1,
+      "recovered": 0,
+      "displaced": 2
+    },
+    "evidence": {
+      "nonempty": 70,
+      "proposals": 130,
+      "first": 0,
+      "second": 1,
+      "recovered": 0,
+      "displaced": 2
+    }
+  },
+  "external_comparison": {
+    "changed_sets": 48,
+    "misses": 12,
+    "reached_by_both": 0,
+    "reached_by_either": 2
+  },
+  "blind": {
+    "ext": {
+      "hash": {
+        "nonempty": 89,
+        "proposals": 168,
+        "first": 6,
+        "second": 3
+      },
+      "evidence": {
+        "nonempty": 89,
+        "proposals": 168,
+        "first": 9,
+        "second": 6
+      },
+      "all": {
+        "queries": 186,
+        "reachable": 54,
+        "selected": 15,
+        "expected_uniform": 12.01510074500386,
+        "gain_ci95": [
+          -2.5278341006819374,
+          8.958540622385598
+        ]
+      }
+    },
+    "val_np": {
+      "hash": {
+        "nonempty": 213,
+        "proposals": 409,
+        "first": 9,
+        "second": 15
+      },
+      "evidence": {
+        "nonempty": 213,
+        "proposals": 409,
+        "first": 21,
+        "second": 14
+      },
+      "all": {
+        "queries": 250,
+        "reachable": 91,
+        "selected": 35,
+        "expected_uniform": 20.69199596079291,
+        "gain_ci95": [
+          6.550927209831061,
+          22.670646517012084
+        ]
+      },
+      "both_miss": {
+        "queries": 118,
+        "reachable": 41,
+        "selected": 17,
+        "expected_uniform": 9.477707957047262,
+        "gain_ci95": [
+          2.045858138237547,
+          13.423938132951605
+        ]
+      }
+    }
+  }
+}

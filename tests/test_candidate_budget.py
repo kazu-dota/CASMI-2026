@@ -2,6 +2,8 @@ import json
 
 import pandas as pd
 
+from competition.kaggle.generation import budget_eval
+from competition.kaggle.generation.audit import EXP
 from competition.kaggle.generation.budget import (
     blind_choices,
     external_choices,
@@ -9,6 +11,7 @@ from competition.kaggle.generation.budget import (
     source_order,
 )
 from competition.kaggle.generation.budget_eval import blind, measure, replace_tail, selection_detail
+from harness.eval import run
 
 
 def test_order_matches_internal_round_robin_without_duplicates():
@@ -80,3 +83,34 @@ def test_blind_uniform_control_uses_unique_keys_and_all_queries(tmp_path):
     assert result["all"]["expected_uniform"] == 2 / 3
     assert result["evidence"]["proposals"] == 2
     assert result["all"]["selected"] == 1
+
+
+def test_external_and_blind_reports_keep_original_metric(tmp_path_factory, monkeypatch):
+    # Windows の長い一時ディレクトリでも評価結果のパスを短く保つ。
+    tmp_path = tmp_path_factory.mktemp("b")
+    monkeypatch.setattr(run, "ROOT", tmp_path)
+    dest = tmp_path / "experiments" / EXP
+    base = dest / "artifacts"
+    for label in ("before", "after", "ext", "val_np"):
+        folder = base / label
+        folder.mkdir(parents=True)
+        metric = {"scores": {"mrr@25": 0.5 if label == "after" else 0, "n": 1}}
+        (folder / "metrics.json").write_text(json.dumps(metric))
+    (base / "before.csv").write_text("id,rank,candidate\nq,1,C\nq,2,CC\nq,3,CCC\n")
+    evidence = base / "evidence.parquet"
+    pd.DataFrame({"molecule_id": ["q"], "library_max": [0.1]}).to_parquet(evidence)
+    for label in ("ext", "val_np"):
+        folder = base / label
+        pool = {"q": {"matches": {"CCO": [45]}, "order": ["CCO"]}}
+        (folder / "budget_pool.json").write_text(json.dumps(pool))
+        (folder / "truth.csv").write_text("id,answer\nq,CCO\n")
+        (folder / "reach.csv").write_text("id,old,any\nq,False,False\n")
+        budget_eval.blind(folder)
+    budget_eval.external(base, evidence)
+    budget_eval.write_report(base)
+    report = json.loads((dest / "budget.json").read_text())
+    assert report["external_comparison"]["reached_by_both"] == 1
+    assert report["blind"]["val_np"]["both_miss"]["selected"] == 1
+    metric = json.loads((dest / "metrics.json").read_text())
+    assert metric["cv"] == 0.5
+    assert metric["scores"]["budget_evidence/mrr@25"] == 0.25

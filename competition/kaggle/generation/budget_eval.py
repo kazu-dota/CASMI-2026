@@ -49,6 +49,9 @@ def external(base, evidence):
     if existing.keys() != truth.keys():
         raise ValueError("validation IDs differ")
     before = {m: METRIC.rank_of_answer(existing[m], s) for m, s in truth.items()}
+    (folder / "budget_misses.json").write_text(
+        json.dumps([m for m, rank in before.items() if not rank])
+    )
     report = {}
     for name in ("internal", "intersection", "evidence"):
         extra = {m: row[name] for m, row in choices.items()}
@@ -107,8 +110,10 @@ def blind(folder):
     counts = pd.DataFrame(stats, columns=["id", "possible", "expected", "actual"]).set_index("id")
     rows["all"] = selection_detail(counts)
     if folder.name == "val_np":
-        stage = pd.read_csv(folder / "stages.csv", index_col="id")
-        subset = stage[~stage.old & (stage.stage != "generated")]
+        stage = pd.read_csv(folder / "reach.csv", index_col="id")
+        if not stage.index.is_unique or set(stage.index) != set(counts.index):
+            raise ValueError("reach and selection IDs differ")
+        subset = stage[~stage.old & ~stage["any"]]
         rows["both_miss"] = selection_detail(counts.loc[subset.index])
     (folder / "budget_blind.json").write_text(json.dumps(rows))
     return rows
@@ -128,8 +133,23 @@ def selection_detail(counts):
 
 
 def write_report(base):
+    choices = json.loads((base / "ext/budget_choices.json").read_text())
+    missing = set(json.loads((base / "ext/budget_misses.json").read_text()))
+    truth = load_truth(base / "ext/truth.csv")
+    recovered = {
+        name: {m for m in missing if METRIC.rank_of_answer(choices[m][name], truth[m])}
+        for name in ("intersection", "evidence")
+    }
     report = {
         "external_slots": json.loads((base / "ext/budget_results.json").read_text()),
+        "external_comparison": {
+            "changed_sets": sum(
+                set(item["intersection"]) != set(item["evidence"]) for item in choices.values()
+            ),
+            "misses": len(missing),
+            "reached_by_both": len(recovered["intersection"] & recovered["evidence"]),
+            "reached_by_either": len(recovered["intersection"] | recovered["evidence"]),
+        },
         "blind": {
             label: json.loads((base / label / "budget_blind.json").read_text())
             for label in ("ext", "val_np")
