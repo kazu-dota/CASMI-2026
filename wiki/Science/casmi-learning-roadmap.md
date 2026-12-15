@@ -4,6 +4,8 @@
 
 全6回で約4時間が目安。最初の5回は公開スペクトルと小さな練習例で進められる。Jupyter Notebook を使うと、ピークや候補を変えた結果と判断のメモを同じ場所に残せる。
 
+各回の実行セル・演習・解答例は [実習ノートの目次](casmi-course/README.md) から開ける。
+
 ## 最初の10分でスペクトルを読む
 
 カフェインの記録を開き、`Precursor M/z`、`Precursor Type`、ピーク表を探す。次のセルでは、記録の前駆体と2本のピークを使う。 [カフェインの MassBank 記録（ACESx, National Facility for Exposomics）](https://massbank.eu/MassBank/RecordDisplay?id=MSBNK-ACES_SU-AS000913)
