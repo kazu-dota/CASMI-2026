@@ -28,3 +28,4 @@ CI(`.github/workflows/lifecycle.yml`)が、実験 PR を close するたびに�
 | 2026-12-15 | #50 | exp(#49): 自前チャネルの変換表を 47 種に: val_np open で MRR 0.455 → 0.502 | adopted | 0.5059 | #49 |
 | 2026-12-15 | #48 | exp(#44): 2段の誘導体の到達性(棄却) | rejected | 0.2114 | #44 |
 | 2026-12-15 | #47 | #43 自前の仮想天然物チャネル + ICE/GL: val_np open で MRR 0.379 → 0.455 | rejected | 0.4580 | #43 |
+| 2026-12-15 | #32 | exp #31: 0.512 パイプライン + NLC + ICEBERG/GLACIER(公開 exp365)の提出候補 | inconclusive | 0.8385 | #31 |
