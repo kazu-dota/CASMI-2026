@@ -3,344 +3,346 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ループエンジニアリング｜実験の結果を、次の仮説へ</title>
-  <meta name="description" content="失敗を探し、仮説を立て、同じ条件で比較し、採否の理由を次の実験に生かす。GitHubを使った実験の流れと、AI・自動チェック・人の役割を紹介します。">
+  <title>生成AIと進める化学データ解析</title>
+  <meta name="description" content="化学者が生成AIに解析コードを依頼し、結果を確かめて次の問いを立てるまで。質量スペクトルから候補構造を推定した実験を例に紹介します。">
   <style>
     :root {
-      --ink: #132f3b;
-      --muted: #45616b;
+      --ink: #112f39;
       --teal: #006f64;
-      --light: #e2f5ee;
-      --paper: #fafbf7;
-      --rule: #d6e2df;
-      --amber: #954512;
-      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      --amber: #99421b;
+      --paper: #fbfbf7;
+      --rule: #c5d5d2;
+      --mono: "Cascadia Mono", Consolas, monospace;
+      --nav: 64px;
+      --unit: min(1vw, 1.9vh, 17px);
     }
     * { box-sizing: border-box }
     body {
       margin: 0;
-      background: var(--paper);
       color: var(--ink);
-      font: 16px/1.85 "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+      background: var(--paper);
+      font: max(19px, calc(2 * var(--unit)))/1.6 "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
       line-break: strict;
     }
-    h1, h2, h3, p, figure, ol, dl, dd { margin: 0 }
-    h1, h2, h3, strong, dt { font-weight: 700 }
-    a { color: var(--teal); text-underline-offset: .27em }
-    a:hover { text-decoration-thickness: 2px }
-    :focus-visible { outline: 3px solid #cb6609; outline-offset: 5px }
-    .wrap { width: min(1160px, 89%); margin: auto }
-    header, footer { border-bottom: 1px solid var(--rule) }
-    header .wrap, footer .wrap, nav, .brand, .actions {
+    h1, h2, p, figure, blockquote, pre { margin: 0 }
+    h1, h2 { line-height: 1.32; text-wrap: balance }
+    h1 { font-size: 2.14em; margin-block: .36em .5em }
+    h2 { font-size: 1.82em }
+    strong, .topic { color: var(--teal) }
+    .topic { font-size: .9em; font-weight: 700 }
+    .warn { color: var(--amber) }
+    a { color: var(--teal); text-underline-offset: .24em }
+    :focus-visible { outline: 3px solid #b35718; outline-offset: 4px }
+    section {
+      width: min(90%, calc(90 * var(--unit)));
+      min-height: calc(100svh - var(--nav));
+      margin: auto;
+      padding: 1.3em 0;
       display: flex;
-      align-items: center;
-      gap: 30px;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1em;
     }
-    header .wrap, footer .wrap { justify-content: space-between; padding: 21px 0 }
-    .brand { gap: 10px; font: bold 21px/1.2 Arial, sans-serif; letter-spacing: -.6px }
-    nav, footer, .actions { font-size: 15px; font-weight: 600 }
-    nav a, .brand, footer a { text-decoration: none; color: var(--ink) }
-    nav a:hover, footer a:hover { text-decoration: underline; color: var(--teal) }
-    .hero {
-      display: grid;
-      grid-template-columns: 43% 55%;
-      justify-content: space-between;
-      align-items: center;
-      padding-block: clamp(56px, 6.2vw, 96px);
-    }
-    .label {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: .07em;
-      color: var(--teal);
-    }
-    .label::before { content: ""; width: 30px; height: 3px; background: currentColor }
-    h1 { font-size: clamp(42px, 4.85vw, 66px); line-height: 1.32; margin: 16px 0 22px }
-    h1 span { color: var(--teal) }
-    .intro { font-size: 18px; max-width: 25em; color: var(--muted) }
-    .actions { flex-wrap: wrap; margin-top: 32px; gap: 24px }
-    .button {
-      display: inline-flex;
-      align-items: center;
-      gap: 20px;
-      background: var(--teal);
-      border-radius: 8px;
-      color: white;
-      text-decoration: none;
-      padding: 12px 23px;
-    }
-    .button:hover { background: #00594f }
-    figure {
+    section[hidden], nav[hidden], a[hidden] { display: none }
+    .pair { display: grid; grid-template-columns: 45% 52%; align-items: center; justify-content: space-between }
+    .pair.wide { grid-template-columns: 53% 43% }
+    .pair p + p { margin-top: .8em }
+    .intro { max-width: 19em }
+    .hero figure {
       background: radial-gradient(#c9dcd6 .85px, transparent 1px) center / 16px 16px;
-      padding: 24px 0;
+      padding: .8em 0;
     }
     .diagram { width: 100%; height: auto; display: block }
-    .diagram text { text-anchor: middle; font-weight: 700; fill: var(--ink); font-size: 21px }
-    .diagram .number { font: bold 16px var(--mono); fill: var(--teal) }
+    .diagram text { text-anchor: middle; font-weight: 700; fill: var(--ink); font-size: 23px }
+    .diagram .number { font: bold 18px var(--mono); fill: var(--teal) }
     .diagram .human .number { fill: var(--amber) }
     .diagram .node { color: var(--teal) }
     .diagram .human { color: var(--amber) }
     .diagram .node circle { fill: #edfaf4; stroke: currentColor; stroke-width: 2 }
     .diagram .human circle { fill: #fff2da }
-    .diagram .key { font-size: 17px; fill: var(--amber) }
-    section { border-top: 1px solid var(--rule); padding-block: 72px }
-    .white { background: white }
-    h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.45; margin: 10px 0 18px }
-    .lead { color: var(--muted); font-size: 17px; max-width: 46em }
-    ol { list-style: none; padding: 0; margin-top: 38px }
-    li {
-      display: grid;
-      grid-template-columns: 25% 35% 40%;
-      gap: 0;
+    .diagram .key { font-size: 20px; fill: var(--amber) }
+    .measure { display: flex; align-items: baseline; gap: .55em }
+    .measure b { font-size: 2.6em; line-height: 1.2; font-variant-numeric: tabular-nums }
+    .measure + .measure { margin-top: .45em }
+    .rule { border-top: 1px solid var(--rule); padding-top: .75em }
+    .formula { text-align: center; font-family: Arial, sans-serif; font-size: 1.43em; line-height: 1.3 }
+    .formula b { color: var(--amber) }
+    figcaption, .source { color: #426168; font-size: .72em }
+    .formula figcaption { font: .54em/1.6 "Yu Gothic UI", sans-serif }
+    .arrow { font-size: 1.3em; line-height: 1.2; margin: .1em 0 }
+    blockquote { border-left: 5px solid var(--teal); padding-left: 1.1em; line-height: 1.8; font-size: 1.13em }
+    blockquote p + p { margin-top: .55em }
+    pre { background: #112f39; color: #eafaf4; padding: .9em; font: .9em/1.42 var(--mono) }
+    pre b { color: #95ecc2 }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
+    th, td { padding: .45em .25em; border-bottom: 1px solid var(--rule); text-align: right }
+    th:first-child { text-align: left }
+    tbody th { font-weight: 400 }
+    .examples { font-size: .9em }
+    #test { gap: .7em; padding-block: .8em }
+    #test .source { align-self: start }
+    .links { display: flex; flex-wrap: wrap; gap: .5em 1.8em; font-size: .74em }
+    nav {
+      position: sticky;
+      bottom: 0;
+      height: var(--nav);
+      background: var(--paper);
       border-top: 1px solid var(--rule);
+      padding-inline: 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 16px;
     }
-    h3, li p { padding: 24px 24px 24px 0 }
-    h3 { font-size: 19px; display: flex; align-items: baseline; gap: 16px }
-    h3 span { font: 700 16px var(--mono); color: var(--teal) }
-    li p:last-child { padding-left: 24px; background: #f1f8f5 }
-    li p:last-child::before { content: "例"; font-weight: 700; margin-right: 12px; color: var(--teal) }
-    .return {
-      border-top: 1px solid var(--rule);
-      padding: 22px 24px;
-      background: var(--light);
-    }
-    .return strong { color: var(--teal); margin-right: 18px }
-    .split { display: grid; grid-template-columns: 37% 58%; justify-content: space-between }
-    dt { font-size: 19px; margin-bottom: 4px; color: var(--teal) }
-    dd { color: var(--muted) }
-    dd + dt { border-top: 1px solid var(--rule); padding-top: 20px; margin-top: 20px }
-    #start { background: var(--ink); color: white }
-    #start .label, #start a { color: #9be8cf }
-    #start .button { background: #9be8cf; color: var(--ink) }
-    #start .button:hover { background: #c5fce8 }
-    #start .lead { color: #e3f1ed }
-    code { font-family: var(--mono); overflow-wrap: anywhere }
-    pre {
-      background: #0a222b;
-      color: #b0f6dc;
-      padding: 20px;
-      margin: 14px 0;
-      border-radius: 8px;
-      white-space: pre-wrap;
-      font: 15px/1.7 var(--mono);
-    }
-    footer .wrap { flex-wrap: wrap; padding-block: 28px }
-    @media (max-width: 1000px) {
-      .wrap { width: 92% }
-      .intro { font-size: 16px }
-      .actions { gap: 16px }
-      .button { padding-inline: 15px; gap: 12px }
-      nav { gap: 18px }
-      h3 { font-size: 17px; gap: 10px }
-      li { grid-template-columns: 26% 34% 40% }
-    }
-    @media (max-width: 820px) {
-      .wrap { width: min(90%, 620px) }
-      header .wrap { gap: 14px; flex-wrap: wrap; padding-block: 16px }
-      nav { width: 100%; justify-content: space-between; gap: 4px; font-size: 14px }
-      .hero, .split { grid-template-columns: 100%; gap: 32px }
-      .hero, section { padding-block: 44px }
-      h1 { font-size: clamp(36px, 10vw, 52px); margin: 12px 0 16px }
+    nav span { display: flex; gap: 1em; align-items: center }
+    button { color: var(--teal); border: 0; background: transparent; font: inherit; cursor: pointer; min-height: 44px }
+    button:hover { text-decoration: underline }
+    button:disabled { color: #778b8b; cursor: default; text-decoration: none }
+    output { font-variant-numeric: tabular-nums; font-weight: 700 }
+    @media screen and (max-width: 940px), screen and (max-aspect-ratio: 6/5) {
+      body { font-size: clamp(17px, 3vw, 23px) }
+      section { width: min(89%, 680px); padding-block: 1.5em; gap: 1.15em }
+      h1 { font-size: 1.88em }
+      h2 { font-size: 1.52em }
+      .pair, .pair.wide { grid-template-columns: 100%; gap: 1.25em }
+      .hero figure { margin-inline: -4% }
       .intro { max-width: none }
-      figure { margin-inline: -3%; padding: 12px 0 }
-      .actions { margin-top: 22px; font-size: 14px }
-      li { display: block; padding: 20px 0 }
-      h3 { padding: 0; font-size: 19px }
-      li p { padding: 6px 0 12px }
-      li p:last-child, .return { padding: 12px 16px }
-      .return strong { display: block }
-      footer .wrap { gap: 16px }
-      .lead { font-size: 16px }
-      pre { font-size: 14px; padding: 14px }
+      .formula { font-size: clamp(21px, 5.7vw, 32px) }
+      pre { font-size: clamp(11px, 3.5vw, 20px); padding: .8em }
+      .measure b { font-size: 2.3em }
+      .source, .links, .formula figcaption { font-size: 14px }
+      nav { font-size: 15px; padding-inline: 4% }
+      nav span { gap: .45em }
+      .examples { font-size: 1em }
     }
-    @media (max-width: 420px) {
-      .brand { font-size: 19px }
-      .diagram text { font-size: 23px }
-      .diagram .key, .diagram .number { font-size: 20px }
-      .button { padding: 10px 12px; gap: 8px }
-      .actions { gap: 12px }
-      nav, footer { font-size: 13px }
+    @media print {
+      @page { size: 320mm 180mm; margin: 0 }
+      :root { --unit: 3.2mm }
+      body { print-color-adjust: exact; -webkit-print-color-adjust: exact }
+      nav, .download { display: none }
+      section, section[hidden] { display: flex; height: 179mm; min-height: 0; break-after: page }
+      section:last-child { break-after: auto }
     }
   </style>
 </head>
-<body id="top">
-  <header>
-    <div class="wrap">
-      <a class="brand" href="#top" lang="en">
-        <svg width="36" height="34" viewBox="0 0 36 34" fill="none" stroke="#006f64" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-          <path d="M3 18A14 14 0 0 1 29 10m-8 0h9V2"/>
-          <path d="M33 16A14 14 0 0 1 7 24m8 0H6v8" stroke="#132f3b"/>
-        </svg>
-        Loop Engineering
-      </a>
-      <nav aria-label="メイン">
-        <a href="#flow">実験の流れ</a>
-        <a href="#roles">役割分担</a>
-        <a href="#start">はじめ方</a>
-        <a href="https://github.com/kazu-dota/CASMI-2026">GitHub ↗</a>
-      </nav>
-    </div>
-  </header>
-
+<body>
   <main>
-    <div class="hero wrap">
-      <div>
-        <p class="label">ループエンジニアリングとは</p>
-        <h1>実験の結果を、<br><span>次の仮説へ。</span></h1>
-        <p class="intro">AI が仮説を立て、人が何を試すか決めます。実験の結果と採否の理由を GitHub に残し、次の実験を選ぶ手がかりにします。この一連の手順を設計するのが、ループエンジニアリングです。</p>
-        <div class="actions">
-          <a class="button" href="#flow">具体例で一周する <span aria-hidden="true">↓</span></a>
-          <a href="#start">ひな形を試す</a>
+    <section id="loop" aria-labelledby="title">
+      <div class="pair hero">
+        <div>
+          <p class="topic">ループエンジニアリング</p>
+          <h1 id="title">生成AIと進める<br>化学データ解析</h1>
+          <p class="intro">人が仮説と比較条件を決め、生成AIに解析コードを頼みます。結果を自分で確かめ、次の問いを立てます。</p>
+          <p class="source">今回の役割分担では、Codex がコードを書き、Claude がコードを点検するように設定しました。</p>
         </div>
-      </div>
-      <figure>
-        <svg class="diagram" viewBox="0 0 640 400" role="img" aria-labelledby="loop-title loop-desc">
-          <title id="loop-title">実験ループの全体像</title>
-          <desc id="loop-desc">失敗を探し、仮説を立て、人が着手を決める。実験して結果を比べ、人が採否を決める。判断の理由を記録し、次の失敗を探すところに戻る。</desc>
-          <defs>
-            <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto">
-              <path d="M1 1 11 6 1 11Z" fill="#006f64"/>
-            </marker>
-          </defs>
-          <g fill="none" stroke="#006f64" stroke-width="3.5" marker-end="url(#arrow)">
-            <path d="M150 102H265"/>
-            <path d="M370 102H485"/>
-            <path d="M588 102C646 102 646 298 594 298"/>
-            <path d="M490 298H375"/>
-            <path d="M270 298H155"/>
-            <path d="M52 298C-6 298 -6 102 46 102" stroke-dasharray="8 6"/>
-          </g>
-          <g class="node" transform="translate(100 102)">
-            <circle r="44"/>
-            <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
-              <path d="M7 7 21 21M-19-5a14 14 0 1 1 28 0 14 14 0 1 1-28 0Z"/>
-              <path d="M-5-11v6m0 6v.1"/>
+        <figure>
+          <svg class="diagram" viewBox="0 0 640 400" role="img" aria-labelledby="loop-title loop-desc">
+            <title id="loop-title">実験ループの全体像</title>
+            <desc id="loop-desc">失敗を探し、仮説を立て、人が条件を決める。実験して結果を比べ、人が採否を決める。判断の理由を記録し、次の誤りを探すところに戻る。</desc>
+            <defs>
+              <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M1 1 11 6 1 11Z" fill="#006f64"/>
+              </marker>
+            </defs>
+            <g fill="none" stroke="#006f64" stroke-width="3.5" marker-end="url(#arrow)">
+              <path d="M150 102H265"/>
+              <path d="M370 102H485"/>
+              <path d="M588 102C646 102 646 298 594 298"/>
+              <path d="M490 298H375"/>
+              <path d="M270 298H155"/>
+              <path d="M52 298C-6 298 -6 102 46 102" stroke-dasharray="8 6"/>
             </g>
-            <text y="-65"><tspan class="number">01 </tspan>失敗を探す</text>
-          </g>
-          <g class="node" transform="translate(320 102)">
-            <circle r="44"/>
-            <path d="M-6 10C-6 3-14 3-14-7a14 14 0 0 1 28 0C14 3 6 3 6 10ZM-5 16H5M-2 22H2M0 9V-2l-5-5m5 5 5-5"
-              fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            <text y="-65"><tspan class="number">02 </tspan>仮説を立てる</text>
-          </g>
-          <g class="node human" transform="translate(540 102)">
-            <circle r="44"/>
-            <path d="M-8-5a8 8 0 1 0 0-16 8 8 0 1 0 0 16ZM-23 16v-3a15 12 0 0 1 25-9M4 13l6 6 14-16"
-              fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <text y="-65"><tspan class="number">03 </tspan>着手を決める</text>
-          </g>
-          <g class="node" transform="translate(540 298)">
-            <circle r="44"/>
-            <path d="M-10-21H10M-6-21v15L-20 15Q-23 21-15 21H15Q23 21 20 15L6-6v-15M-12 5Q-7 1 0 5T12 5"
-              fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
-            <text y="78"><tspan class="number">04 </tspan>実験する</text>
-          </g>
-          <g class="node" transform="translate(320 298)">
-            <circle r="44"/>
-            <path d="M-21 20H21M-15 11V-5M0 11V-20M15 11V-10" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
-            <text y="78"><tspan class="number">05 </tspan>結果を比べる</text>
-          </g>
-          <g class="node human" transform="translate(100 298)">
-            <circle r="44"/>
-            <path d="M-16-20H16V20H-16ZM-7-10H7M-7 2l5 6L8-2"
-              fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <text y="78"><tspan class="number">06 </tspan>採否を決める</text>
-          </g>
-          <rect x="180" y="175" width="280" height="50" rx="25" fill="#fff2da"/>
-          <text x="320" y="207" class="key">03 と 06 は人が判断</text>
-        </svg>
-      </figure>
-    </div>
-    <section id="flow" class="white" aria-labelledby="flow-title">
-      <div class="wrap">
-        <p class="label">実験の流れ</p>
-        <h2 id="flow-title">短い問い合わせを、なぜ誤って振り分けるのか？</h2>
-        <p class="lead">問い合わせを担当部署に振り分ける架空の例で考えます。前半では失敗の原因に見当をつけ、後半では一つだけ条件を変えて仮説を確かめます。</p>
-        <ol>
-          <li>
-            <h3><span>01</span>失敗を探す</h3>
-            <p>自分たちで作った基準の方法で、どんな入力を間違えたかを調べます。</p>
-            <p>本文だけで分類すると、「届きません」のような短文で、配送とメールの担当を取り違えました。</p>
-          </li>
-          <li>
-            <h3><span>02</span>仮説を立てる</h3>
-            <p>原因の予想と、それが正しければ何が変わるかを、仮説ごとに一つの GitHub Issue に書きます。</p>
-            <p>本文に届かない物の名前がないためだと考えました。件名も読めば「商品」と「認証メール」を区別できそうです。</p>
-          </li>
-          <li>
-            <h3><span>03</span>着手を決める</h3>
-            <p>比較方法と撤退条件を決めます。二つの AI が仮説と評価方法を点検し、人が着手を承認します。</p>
-            <p>短文の誤りが減り、全体の誤りも増えなければ採用します。比較は一度と決めました。</p>
-          </li>
-          <li>
-            <h3><span>04</span>実験する</h3>
-            <p>同じデータと評価方法で変更前後を比べます。実装と評価の記録を一つのプルリクエスト（PR）にまとめます。</p>
-            <p>同じ問い合わせを使い、分類方法は固定しました。変えたのは入力に件名を加えるかどうかだけです。</p>
-          </li>
-          <li>
-            <h3><span>05</span>結果を比べる</h3>
-            <p>狙った失敗がどれだけ減ったか、別の失敗を増やしていないかを調べます。</p>
-            <p>短文の取り違えは減りましたが、古い件名が残った返信を誤って振り分けるようになり、全体の誤りは増えました。</p>
-          </li>
-          <li>
-            <h3><span>06</span>採否を決める</h3>
-            <p>人が採用・棄却・保留を決めます。結論とその理由を PR に残し、実験台帳からたどれるようにします。</p>
-            <p>全体の誤りが増えたので、すべての問い合わせに件名を加える案は棄却しました。</p>
-          </li>
-        </ol>
-        <p class="return"><strong>↩ 01 に戻る</strong>次は、返信で話題が変わったときに誤りが集中するかを調べます。新しい仮説を裏づける失敗が見つからなければ、そこで止めます。</p>
+            <g class="node" transform="translate(100 102)">
+              <circle r="44"/>
+              <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
+                <path d="M7 7 21 21M-19-5a14 14 0 1 1 28 0 14 14 0 1 1-28 0Z"/>
+                <path d="M-5-11v6m0 6v.1"/>
+              </g>
+              <text y="-65"><tspan class="number">01 </tspan>誤りを探す</text>
+            </g>
+            <g class="node" transform="translate(320 102)">
+              <circle r="44"/>
+              <path d="M-6 10C-6 3-14 3-14-7a14 14 0 0 1 28 0C14 3 6 3 6 10ZM-5 16H5M-2 22H2M0 9V-2l-5-5m5 5 5-5"
+                fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <text y="-65"><tspan class="number">02 </tspan>仮説を立てる</text>
+            </g>
+            <g class="node human" transform="translate(540 102)">
+              <circle r="44"/>
+              <path d="M-8-5a8 8 0 1 0 0-16 8 8 0 1 0 0 16ZM-23 16v-3a15 12 0 0 1 25-9M4 13l6 6 14-16"
+                fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <text y="-65"><tspan class="number">03 </tspan>条件を決める</text>
+            </g>
+            <g class="node" transform="translate(540 298)">
+              <circle r="44"/>
+              <path d="M-10-21H10M-6-21v15L-20 15Q-23 21-15 21H15Q23 21 20 15L6-6v-15M-12 5Q-7 1 0 5T12 5"
+                fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+              <text y="78"><tspan class="number">04 </tspan>AIが実装</text>
+            </g>
+            <g class="node" transform="translate(320 298)">
+              <circle r="44"/>
+              <path d="M-21 20H21M-15 11V-5M0 11V-20M15 11V-10" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+              <text y="78"><tspan class="number">05 </tspan>結果を比べる</text>
+            </g>
+            <g class="node human" transform="translate(100 298)">
+              <circle r="44"/>
+              <path d="M-16-20H16V20H-16ZM-7-10H7M-7 2l5 6L8-2"
+                fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <text y="78"><tspan class="number">06 </tspan>採否を決める</text>
+            </g>
+            <rect x="180" y="175" width="280" height="50" rx="25" fill="#fff2da"/>
+            <text x="320" y="207" class="key">人が条件と採否を決める</text>
+          </svg>
+        </figure>
       </div>
     </section>
 
-    <section id="roles" aria-labelledby="roles-title">
-      <div class="wrap split">
+    <section id="question" aria-labelledby="question-title">
+      <h2 id="question-title">正解の構造が候補にないとき、どうするか？</h2>
+      <p>CASMI 2026 では、質量スペクトルから未知分子の構造を推定し、有力な順に最大25候補を提出しました。</p>
+      <div class="pair rule">
+        <figure>
+          <figcaption>公開手法を再現し、手元の186分子で確認</figcaption>
+          <div class="measure"><b>174</b>分子は正解が25位以内</div>
+          <div class="measure warn"><b>12</b>分子は正解が圏外</div>
+        </figure>
+        <p>私はこの<strong class="warn">12分子</strong>に注目しました。今ある25候補を並べ替えても、そこにない正解は選べません。</p>
+      </div>
+      <p class="rule"><strong>仮説</strong>　断片イオンを手掛かりに構造を組み立てれば、圏外の正解を上位25候補に加えられるのではないか。</p>
+    </section>
+
+    <section id="chemistry" aria-labelledby="chem-title">
+      <h2 id="chem-title">酸とアルコールから<wbr>エステル候補を組み立てる</h2>
+      <div class="pair">
+        <figure class="formula">
+          <div>CH₃C(=O)<b>OH</b> ＋ <b>H</b>OCH₂CH₃</div>
+          <figcaption>酢酸 ＋ エタノール</figcaption>
+          <div class="arrow" aria-label="水1分子分を除いて結合">↓</div>
+          <div>CH₃C(=O)OCH₂CH₃ ＋ <b>H₂O</b></div>
+          <figcaption>酢酸エチル ＋ 水</figcaption>
+        </figure>
         <div>
-          <p class="label">役割分担</p>
-          <h2 id="roles-title">誰が何を決めるか</h2>
-          <p class="lead">仮説は Issue に、実装と判断は PR に、過去の結果は実験台帳に残します。次の担当者も同じ記録から始められます。</p>
+          <p>スペクトルが似た既知分子から、酸やアルコールに相当する部分を取り出しました。</p>
+          <p>計算上で<strong class="warn">水1分子分</strong>を引いてつなぎ、前駆体イオンから求めた中性分子の質量と照合しました。</p>
         </div>
-        <dl>
-          <dt>AI エージェントが提案・実装・レビューする</dt>
-          <dd>調査役と提案役が仮説を作り、科学者役とデータサイエンティスト役が点検します。優先順位の担当が候補を絞り、人の承認後にデータサイエンティスト役が実装します。別のレビュー担当が結果とコードを確認します。</dd>
-          <dt>評価プログラムと GitHub Actions が確認する</dt>
-          <dd>評価プログラムが共通の手順で指標を計算し、<code>metrics.json</code> に保存します。GitHub Actions がテストや PR の記載項目をチェックし、終了した実験を台帳に追記します。</dd>
-          <dt>人が実験の価値と採否を判断する</dt>
-          <dd>公開資料からは、出典を記してアイデアだけを取り入れます。人が仮説の独自性と比較条件を確認し、着手や評価方法の変更を承認します。最終確認用のデータは手法を決めてから一度だけ使い、マージと外部への提出は人が行います。</dd>
-        </dl>
+      </div>
+      <p class="rule">質量が一致しても異性体が残ります。予測モデルで候補を採点し、元の25位と入れ替えるかを決めました。</p>
+      <p class="source">図は計算手順を示す模式例です。実験では置換基の交換と、糖やアセチル基を加える二段階の変換も試しました。</p>
+    </section>
+
+    <section id="request" aria-labelledby="request-title">
+      <h2 id="request-title">AIには、何をどう数えるかまで伝える</h2>
+      <p>候補を入れ替えると、正解が新たに入ることも、押し出されることもあります。両方を確認できる集計を頼みます。</p>
+      <div>
+        <p class="topic">生成AIへの依頼例</p>
+        <blockquote>
+          <p>各分子の正解順位を（変更前、変更後）の組で渡します。圏外は26位とします。</p>
+          <p>正解が上位25件に<strong>入った分子</strong>と<strong class="warn">外れた分子</strong>を別々に数える Python コードを書いてください。25位と26位が入れ替わる例で動作も確かめてください。</p>
+        </blockquote>
       </div>
     </section>
 
-    <section id="start" aria-labelledby="start-title">
-      <div class="wrap split">
+    <section id="test" aria-labelledby="test-title">
+      <h2 id="test-title">AIが書いたコードを手計算で確かめる</h2>
+      <p>まず架空の3分子を使います。Aは圏内に入り、Bは外れます。Cは順位が下がっても圏内のままです。</p>
+      <div class="pair wide">
+        <pre><code id="example">ranks = [(26, 25), (25, 26), (1, 2)]
+gained = lost = 0
+for before, after in ranks:
+    if <b>before &gt; 25 &gt;= after</b>:
+        gained += 1
+    if <b>before &lt;= 25 &lt; after</b>:
+        lost += 1
+print(gained, lost)</code></pre>
+        <table class="examples" aria-label="テスト用の架空の正解順位">
+          <thead><tr><th>分子</th><th>変更前</th><th>変更後</th><th>手計算</th></tr></thead>
+          <tbody>
+            <tr><th>A</th><td>26位</td><td>25位</td><td><strong>入る</strong></td></tr>
+            <tr><th>B</th><td>25位</td><td>26位</td><td><strong class="warn">外れる</strong></td></tr>
+            <tr><th>C</th><td>1位</td><td>2位</td><td>圏内</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="rule">出力は <strong><samp>1 1</samp></strong>。入った分子と外れた分子が各1件で、手計算と一致します。</p>
+      <a class="source download" id="download" download="check_ranks.py" hidden>説明用のPythonコードを保存</a>
+    </section>
+
+    <section id="results" aria-labelledby="results-title">
+      <h2 id="results-title">正解が25位以内に入る分子は174から172に減少</h2>
+      <p>手元の186分子で3通りの生成法を試し、36分子で候補を入れ替えました。</p>
+      <div class="pair">
+        <table aria-label="変更前後の上位25候補への正解の出入り">
+          <thead><tr><th>正解が25位以内の分子</th><th>分子数</th></tr></thead>
+          <tbody>
+            <tr><th>変更前</th><td>174</td></tr>
+            <tr><th>圏外の12分子から入った</th><td>＋0</td></tr>
+            <tr><th>圏外に出た</th><td class="warn">−2</td></tr>
+            <tr><th>変更後</th><td><b>172</b></td></tr>
+          </tbody>
+        </table>
         <div>
-          <p class="label">はじめ方</p>
-          <h2 id="start-title">手元で評価を試す</h2>
-          <p class="lead">実験のひな形には、評価用のサンプルと GitHub での運用手順が入っています。</p>
-          <div class="actions">
-            <a class="button" href="https://github.com/kazu-dota/CASMI-2026/releases/latest/download/experiment-loop.zip">ひな形をダウンロード <span>ZIP ↓</span></a>
-          </div>
+          <p>圏外だった12分子では、正解が新たに入った例はありません。今回の方法では、候補を増やしても改善しませんでした。</p>
+          <p><strong>次にAIに頼むこと</strong><br>圏外の12分子について、正解を生成できなかったのか、生成後の選別で落としたのかを分けてください。</p>
         </div>
-        <div>
-          <p>ZIP を展開して <code>experiment-loop</code> フォルダに移動し、Python 3.11 以上で次のコマンドを実行します。</p>
-          <pre><code>python -m harness.eval.run --pred examples/pred.csv --truth examples/truth.csv --exp-id demo</code></pre>
-          <p>付属の分類サンプルは 4 件中 3 件が正解です。<code>experiments/demo/metrics.json</code> の <code>cv</code> が <code>0.75</code> になれば評価は成功です。</p>
-          <div class="actions">
-            <a href="https://github.com/kazu-dota/CASMI-2026/blob/main/starter/README.md">導入手順を読む ↗</a>
-            <a href="https://github.com/kazu-dota/CASMI-2026/blob/main/starter/AGENTS.md">実験の原則を読む ↗</a>
-          </div>
-        </div>
+      </div>
+      <div class="links">
+        <a href="https://github.com/kazu-dota/CASMI-2026/pull/88">候補生成の実験記録</a>
+        <a href="./showcase/results/87/metrics.json">186分子の集計</a>
+        <a href="./showcase/talk.html">他の化学的アプローチ</a>
+        <a href="https://github.com/kazu-dota/CASMI-2026/releases/latest/download/experiment-loop.zip">実験のひな形（ZIP）</a>
       </div>
     </section>
   </main>
-  <footer>
-    <div class="wrap">
-      <a href="#top">ページ上部へ ↑</a>
-      <a href="./showcase/talk.html">実践例のスライドを見る →</a>
-    </div>
-  </footer>
+  <nav aria-label="スライド操作" hidden>
+    <a href="#loop">全体像</a>
+    <span>
+      <button id="prev" type="button">← 前へ</button>
+      <output aria-live="polite"></output>
+      <button id="next" type="button">次へ →</button>
+    </span>
+    <button id="print" type="button">印刷</button>
+  </nav>
+  <script>
+    const slides = [...document.querySelectorAll("section")];
+    const prev = document.getElementById("prev");
+    const next = document.getElementById("next");
+    let current = 0;
+
+    function show() {
+      current = Math.max(0, slides.findIndex(slide => slide.id === location.hash.slice(1)));
+      slides.forEach((slide, index) => { slide.hidden = index !== current; });
+      prev.disabled = current === 0;
+      next.disabled = current === slides.length - 1;
+      document.querySelector("output").textContent = (current + 1) + " / " + slides.length;
+      document.title = slides[current].querySelector("h1, h2").innerText.replaceAll("\n", "");
+      window.scrollTo(0, 0);
+    }
+
+    function go(index) {
+      if (!slides[index]) return;
+      location.hash = slides[index].id;
+      show();
+    }
+    prev.onclick = () => go(current - 1);
+    next.onclick = () => go(current + 1);
+    document.getElementById("print").onclick = () => window.print();
+    addEventListener("hashchange", () => {
+      if (location.hash !== "#" + slides[current].id) show();
+    });
+    addEventListener("keydown", event => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const positions = {ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: slides.length - 1};
+      if (Object.hasOwn(positions, event.key)) {
+        event.preventDefault();
+        go(positions[event.key]);
+      }
+    });
+    document.querySelector("nav").hidden = false;
+    show();
+
+    const download = document.getElementById("download");
+    const code = document.getElementById("example").textContent + "\n";
+    download.href = URL.createObjectURL(new Blob([code], {type: "text/plain;charset=utf-8"}));
+    download.hidden = false;
+  </script>
 </body>
 </html>
