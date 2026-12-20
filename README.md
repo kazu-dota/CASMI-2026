@@ -109,10 +109,16 @@ scripts/run-agent.sh <role> <issue|pr番号> [claude|codex]
 ## セットアップ(WSL2)
 
 ```bash
-uv sync
-uv run pytest
-sudo apt install -y task-spooler tmux   # GPU キュー
+# WSL の中で(何度実行しても安全)。apt / Node 22 / uv / Codex CLI / Claude Code / Kaggle CLI / tsp を入れる
+APT_MIRROR=https://ftp.udx.icscoe.jp/Linux/ubuntu/ \
+KAGGLE_JSON_SRC=/mnt/c/Users/<you>/.kaggle/kaggle.json \
+  bash scripts/setup-wsl.sh ~/work/CASMI-2026
+# ログインだけは手動: gh auth login / codex login / claude
 ```
+
+`APT_MIRROR` は archive.ubuntu.com につながらない環境向けです。
+
+詳細は [docs/design.md §8](docs/design.md) を参照してください。
 
 ## ディレクトリ
 
