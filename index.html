@@ -3,123 +3,130 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>生成AIと進める化学データ解析</title>
+  <title>生成AIエージェントを活用した研究開発の自動化</title>
   <meta name="description" content="化学者が生成AIに解析コードを依頼し、結果を確かめて次の問いを立てるまで。質量スペクトルから候補構造を推定した実験を例に紹介します。">
   <style>
     :root {
-      --ink: #112f39;
-      --teal: #006f64;
-      --amber: #99421b;
-      --paper: #fbfbf7;
-      --rule: #c5d5d2;
-      --mono: "Cascadia Mono", Consolas, monospace;
-      --nav: 64px;
-      --unit: min(1vw, 1.9vh, 17px);
+      --ink: #102d54;
+      --blue: #1155bd;
+      --paper: #f8fbff;
+      --rule: #c7d8ef;
+      --nav: 60px;
+      --unit: min(1vw, calc((100svh - var(--nav)) / 52), 17px);
     }
     * { box-sizing: border-box }
     body {
       margin: 0;
-      color: var(--ink);
       background: var(--paper);
-      font: max(19px, calc(2 * var(--unit)))/1.6 "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+      color: var(--ink);
+      font: max(18px, calc(2 * var(--unit)))/1.55 "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
       line-break: strict;
     }
-    h1, h2, p, figure, blockquote, pre { margin: 0 }
-    h1, h2 { line-height: 1.32; text-wrap: balance }
-    h1 { font-size: 2.14em; margin-block: .36em .5em }
-    h2 { font-size: 1.82em }
-    strong, .topic { color: var(--teal) }
-    .topic { font-size: .9em; font-weight: 700 }
-    .warn { color: var(--amber) }
-    a { color: var(--teal); text-underline-offset: .24em }
-    :focus-visible { outline: 3px solid #b35718; outline-offset: 4px }
+    h1, h2, h3, p, figure, dl, dd, blockquote { margin: 0 }
+    h1, h2, h3 { line-height: 1.36; text-wrap: balance }
+    h1 { font-size: 1.67em; margin: .35em 0 }
+    h2 { font-size: 1.78em }
+    h3 { font-size: 1.1em; margin-bottom: .45em }
+    a, strong { color: var(--blue) }
+    a { text-underline-offset: .22em }
+    :focus-visible { outline: 3px solid #e28817; outline-offset: 3px }
     section {
       width: min(90%, calc(90 * var(--unit)));
       min-height: calc(100svh - var(--nav));
+      padding-block: .8em;
       margin: auto;
-      padding: 1.3em 0;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 1em;
+      gap: .78em;
     }
-    section[hidden], nav[hidden], a[hidden] { display: none }
-    .pair { display: grid; grid-template-columns: 45% 52%; align-items: center; justify-content: space-between }
-    .pair.wide { grid-template-columns: 53% 43% }
-    .pair p + p { margin-top: .8em }
-    .intro { max-width: 19em }
-    .hero figure {
-      background: radial-gradient(#c9dcd6 .85px, transparent 1px) center / 16px 16px;
-      padding: .8em 0;
-    }
-    .diagram { width: 100%; height: auto; display: block }
-    .diagram text { text-anchor: middle; font-weight: 700; fill: var(--ink); font-size: 23px }
-    .diagram .number { font: bold 18px var(--mono); fill: var(--teal) }
-    .diagram .human .number { fill: var(--amber) }
-    .diagram .node { color: var(--teal) }
-    .diagram .human { color: var(--amber) }
-    .diagram .node circle { fill: #edfaf4; stroke: currentColor; stroke-width: 2 }
-    .diagram .human circle { fill: #fff2da }
-    .diagram .key { font-size: 20px; fill: var(--amber) }
-    .measure { display: flex; align-items: baseline; gap: .55em }
-    .measure b { font-size: 2.6em; line-height: 1.2; font-variant-numeric: tabular-nums }
-    .measure + .measure { margin-top: .45em }
-    .rule { border-top: 1px solid var(--rule); padding-top: .75em }
-    .formula { text-align: center; font-family: Arial, sans-serif; font-size: 1.43em; line-height: 1.3 }
-    .formula b { color: var(--amber) }
-    figcaption, .source { color: #426168; font-size: .72em }
-    .formula figcaption { font: .54em/1.6 "Yu Gothic UI", sans-serif }
-    .arrow { font-size: 1.3em; line-height: 1.2; margin: .1em 0 }
-    blockquote { border-left: 5px solid var(--teal); padding-left: 1.1em; line-height: 1.8; font-size: 1.13em }
-    blockquote p + p { margin-top: .55em }
-    pre { background: #112f39; color: #eafaf4; padding: .9em; font: .9em/1.42 var(--mono) }
-    pre b { color: #95ecc2 }
-    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
-    th, td { padding: .45em .25em; border-bottom: 1px solid var(--rule); text-align: right }
-    th:first-child { text-align: left }
-    tbody th { font-weight: 400 }
-    .examples { font-size: .9em }
-    #test { gap: .7em; padding-block: .8em }
-    #test .source { align-self: start }
-    .links { display: flex; flex-wrap: wrap; gap: .5em 1.8em; font-size: .74em }
+    section[hidden], nav[hidden] { display: none }
+    #results { gap: .66em }
+    .topic { color: var(--blue); font-size: .76em; letter-spacing: .06em; font-weight: bold }
+    .topic + h2 { margin-top: -.3em }
+    .pair { display: grid; grid-template-columns: 46% 50%; align-items: center; justify-content: space-between }
+    .pair p + p { margin-top: .78em }
+    .source, figcaption { font-size: .73em; color: #415e80 }
+    .links { display: flex; gap: .4em 1.8em; flex-wrap: wrap; font-size: .73em }
+    .rule { border-top: 1px solid var(--rule); padding-top: .72em }
+    .diagram, .spectrum { width: 100%; display: block }
+    .diagram text { text-anchor: middle; font-weight: bold; fill: var(--ink); font-size: 23px }
+    .diagram .number { font-size: 18px; fill: var(--blue) }
+    .diagram .node { color: var(--blue) }
+    .diagram .human { color: #6740b5 }
+    .diagram .node circle { fill: #e1efff; stroke: currentColor; stroke-width: 2 }
+    .diagram .human circle { fill: #efeaff }
+    .diagram .key { font-size: 20px; fill: #52369d }
+    #loop figure { background: radial-gradient(#c7d8ef .9px, transparent 1px) center / 17px 17px; padding-block: .8em }
+    .claude { color: #006b7d }
+    .codex { color: #1055c2 }
+    .person { color: #6635a8 }
+    .auto { color: #47566c }
+    dl > div { display: grid; grid-template-columns: 27% 73%; padding: .55em 0; border-top: 1px solid var(--rule) }
+    dt { font-weight: bold }
+    blockquote { border-left: .2em solid var(--blue); padding: .25em 0 .25em 1em; font-size: 1.09em }
+    table { width: 100%; border-collapse: collapse; font-size: .91em; font-variant-numeric: tabular-nums }
+    th, td { text-align: left; padding: .29em .55em; border-bottom: 1px solid var(--rule) }
+    thead { background: #e0edff; color: #123e7c }
+    .scores :is(td,th):not(:first-child) { text-align: right }
+    #case .scores tr:last-child { font-weight: bold }
+    #workflow h3 { text-align: center; color: #154681 }
+    .process { text-align: center; font-size: 1.03em; font-weight: bold; line-height: 1.3 }
+    .process p + p { margin-top: 0 }
+    .process p + p::before { content: "↓"; display: block; color: #5375a6; font-weight: normal }
+    .reaction { font: 1.31em/1.5 Arial, sans-serif; text-align: center }
+    .reaction figcaption { font: .58em/1.6 "Yu Gothic UI", sans-serif }
+    .reaction b { color: var(--blue) }
+    .measure { font-size: 2.5em; font-weight: bold; color: var(--blue); line-height: 1.3 }
+    .measure small { font-size: .42em }
+    .statistics { display: flex; justify-content: space-between; border-block: 1px solid var(--rule); padding: 1.2em 0 }
+    .statistics b { display: block; color: var(--blue); font-size: 2.5em }
     nav {
       position: sticky;
       bottom: 0;
       height: var(--nav);
-      background: var(--paper);
-      border-top: 1px solid var(--rule);
-      padding-inline: 5%;
+      color: white;
+      background: #103b78;
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
+      padding-inline: 5%;
       font-size: 16px;
     }
+    nav a, nav button { color: white }
     nav span { display: flex; gap: 1em; align-items: center }
-    button { color: var(--teal); border: 0; background: transparent; font: inherit; cursor: pointer; min-height: 44px }
+    button { border: 0; background: transparent; font: inherit; cursor: pointer; min-height: 44px }
     button:hover { text-decoration: underline }
-    button:disabled { color: #778b8b; cursor: default; text-decoration: none }
-    output { font-variant-numeric: tabular-nums; font-weight: 700 }
-    @media screen and (max-width: 940px), screen and (max-aspect-ratio: 6/5) {
-      body { font-size: clamp(17px, 3vw, 23px) }
-      section { width: min(89%, 680px); padding-block: 1.5em; gap: 1.15em }
-      h1 { font-size: 1.88em }
-      h2 { font-size: 1.52em }
-      .pair, .pair.wide { grid-template-columns: 100%; gap: 1.25em }
-      .hero figure { margin-inline: -4% }
-      .intro { max-width: none }
-      .formula { font-size: clamp(21px, 5.7vw, 32px) }
-      pre { font-size: clamp(11px, 3.5vw, 20px); padding: .8em }
-      .measure b { font-size: 2.3em }
-      .source, .links, .formula figcaption { font-size: 14px }
+    button:disabled { color: #b3cae8; cursor: default; text-decoration: none }
+    output { font-variant-numeric: tabular-nums; font-weight: bold }
+    @media screen and (max-width: 939px), screen and (max-aspect-ratio: 6/5) {
+      body { font-size: clamp(17px, 2.8vw, 22px) }
+      section { width: min(90%, 680px); padding-block: 1.3em }
+      .pair { grid-template-columns: 100%; gap: 1em }
+      h1 { font-size: clamp(21px, 6.9vw, 37px) }
+      h2 { font-size: 1.48em }
+      .source, figcaption, .links { font-size: 14px }
+      #loop figure { margin-inline: -4% }
+      dl > div { display: block }
+      dt { margin-bottom: .15em }
+      th, td { padding: .42em .24em }
+      table { font-size: clamp(14px, 3.6vw, 20px) }
+      #roles th:first-child { width: 29% }
+      .reaction { font-size: clamp(19px, 5.6vw, 32px) }
+      .statistics { flex-wrap: wrap; gap: .8em; font-size: .87em }
+      .statistics b { font-size: 1.9em }
       nav { font-size: 15px; padding-inline: 4% }
-      nav span { gap: .45em }
-      .examples { font-size: 1em }
+      nav span { gap: .42em }
+    }
+    @media screen and (max-height: 600px) and (min-width: 940px) {
+      :root { --nav: 48px }
+      section { gap: .65em }
     }
     @media print {
       @page { size: 320mm 180mm; margin: 0 }
       :root { --unit: 3.2mm }
       body { print-color-adjust: exact; -webkit-print-color-adjust: exact }
-      nav, .download { display: none }
+      nav { display: none }
       section, section[hidden] { display: flex; height: 179mm; min-height: 0; break-after: page }
       section:last-child { break-after: auto }
     }
@@ -127,13 +134,14 @@
 </head>
 <body>
   <main>
+
     <section id="loop" aria-labelledby="title">
-      <div class="pair hero">
+      <div class="pair">
         <div>
           <p class="topic">ループエンジニアリング</p>
-          <h1 id="title">生成AIと進める<br>化学データ解析</h1>
-          <p class="intro">人が仮説と比較条件を決め、生成AIに解析コードを頼みます。結果を自分で確かめ、次の問いを立てます。</p>
-          <p class="source">今回の役割分担では、Codex がコードを書き、Claude がコードを点検するように設定しました。</p>
+          <h1 id="title">生成AIエージェントを<br>活用した研究開発の自動化</h1>
+          <p>質量スペクトルからの分子構造推定を例に</p>
+          <p class="source">人が実験条件と採否を決め、複数のAIが分担して検証します。結果を記録し、次の仮説に生かします。</p>
         </div>
         <figure>
           <svg class="diagram" viewBox="0 0 640 400" role="img" aria-labelledby="loop-title loop-desc">
@@ -141,10 +149,10 @@
             <desc id="loop-desc">失敗を探し、仮説を立て、人が条件を決める。実験して結果を比べ、人が採否を決める。判断の理由を記録し、次の誤りを探すところに戻る。</desc>
             <defs>
               <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto">
-                <path d="M1 1 11 6 1 11Z" fill="#006f64"/>
+                <path d="M1 1 11 6 1 11Z" fill="#1354b3"/>
               </marker>
             </defs>
-            <g fill="none" stroke="#006f64" stroke-width="3.5" marker-end="url(#arrow)">
+            <g fill="none" stroke="#1354b3" stroke-width="3.5" marker-end="url(#arrow)">
               <path d="M150 102H265"/>
               <path d="M370 102H485"/>
               <path d="M588 102C646 102 646 298 594 298"/>
@@ -189,107 +197,265 @@
                 fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
               <text y="78"><tspan class="number">06 </tspan>採否を決める</text>
             </g>
-            <rect x="180" y="175" width="280" height="50" rx="25" fill="#fff2da"/>
+            <rect x="180" y="175" width="280" height="50" rx="25" fill="#eae5ff"/>
             <text x="320" y="207" class="key">人が条件と採否を決める</text>
           </svg>
         </figure>
       </div>
     </section>
-
     <section id="question" aria-labelledby="question-title">
-      <h2 id="question-title">正解の構造が候補にないとき、どうするか？</h2>
-      <p>CASMI 2026 では、質量スペクトルから未知分子の構造を推定し、有力な順に最大25候補を提出しました。</p>
-      <div class="pair rule">
-        <figure>
-          <figcaption>公開手法を再現し、手元の186分子で確認</figcaption>
-          <div class="measure"><b>174</b>分子は正解が25位以内</div>
-          <div class="measure warn"><b>12</b>分子は正解が圏外</div>
-        </figure>
-        <p>私はこの<strong class="warn">12分子</strong>に注目しました。今ある25候補を並べ替えても、そこにない正解は選べません。</p>
-      </div>
-      <p class="rule"><strong>仮説</strong>　断片イオンを手掛かりに構造を組み立てれば、圏外の正解を上位25候補に加えられるのではないか。</p>
+      <p class="topic">生成AIとの研究の進め方</p>
+      <h2 id="question-title">AIに仕事を頼む前に、研究者が決めること</h2>
+      <p>ここでいうエージェントは、指示を受けて資料を読み、コードを書き、実行結果を報告するAIです。担当ごとに別々に起動します。</p>
+      <dl>
+        <div><dt class="person">研究者が問う</dt><dd>「候補の作り方を変えると、見落とす分子は減るか？」</dd></div>
+        <div><dt class="codex">AIに依頼する</dt><dd>「同じ分子で変更前後を比べ、正解が候補に入った例と外れた例を別々に集計してください」</dd></div>
+        <div><dt class="person">研究者が確かめる</dt><dd>数例を手計算で照合し、どの分子で改善し、どこで悪化したかを調べます。</dd></div>
+      </dl>
+      <p class="rule">この一連の作業を誰が担当し、何を次に渡すかを設計します。</p>
     </section>
 
-    <section id="chemistry" aria-labelledby="chem-title">
-      <h2 id="chem-title">酸とアルコールから<wbr>エステル候補を組み立てる</h2>
+    <section id="roles" aria-labelledby="roles-title">
+      <p class="topic">生成AIとの研究の進め方</p>
+      <h2 id="roles-title">2種類のAIに、6つの役割を割り当てる</h2>
+      <p>ChatGPTを提供するOpenAIの開発用AIが<strong>Codex</strong>です。もう一方はAnthropicの<strong class="claude">Claude Code</strong>です。担当ごとに指示書を用意しました。</p>
+      <table>
+        <thead><tr><th>担当</th><th>使うAI</th><th>次の担当に渡すもの</th></tr></thead>
+        <tbody>
+          <tr><th>調査者</th><td class="claude">Claude Code</td><td>先行研究と既存手法の限界</td></tr>
+          <tr><th>提案者</th><td class="codex">Codex</td><td>失敗の原因と検証したい仮説</td></tr>
+          <tr><th>科学者</th><td class="claude">Claude Code</td><td>化学的な根拠と反例</td></tr>
+          <tr><th>データ科学者</th><td class="codex">Codex</td><td>比較計画と、承認後のコード・結果</td></tr>
+          <tr><th>優先順位の担当</th><td class="claude">Claude Code</td><td>効果と計算時間を考慮した実験順</td></tr>
+          <tr><th>レビュー担当</th><td class="claude">Claude Code</td><td>実装の誤りや結論への指摘</td></tr>
+        </tbody>
+      </table>
+      <p class="source">実装と点検には別のAIを割り当てました。<a href="https://github.com/kazu-dota/CASMI-2026/blob/main/agents.yml">担当の設定</a>と<a href="https://github.com/kazu-dota/CASMI-2026/tree/main/.agents/roles">6役の指示書</a>を公開しています。</p>
+    </section>
+
+    <section id="discussion" aria-labelledby="discussion-title">
+      <p class="topic">生成AIとの研究の進め方</p>
+      <h2 id="discussion-title">Claudeの指摘を読んで、Codexが計画を直す</h2>
+      <p>GitHub上に、仮説ごとの議論を残す「Issue」を作ります。各役が前の担当の書き込みを読み、同じ場所に回答します。</p>
+      <dl>
+        <div><dt class="codex">提案者　Codex</dt><dd>「断片の質量が合えば、正解の構造を選べそうです」</dd></div>
+        <div><dt class="claude">科学者　Claude</dt><dd>「別の異性体からも同じ質量の断片が出る場合は、どう区別しますか？」</dd></div>
+        <div><dt class="codex">データ科学者　Codex</dt><dd>「同じ分子式の候補だけで比較します。正解が首位になる例と、首位から落ちる例を数えます」</dd></div>
+      </dl>
+      <p class="source">議論の進め方を示す会話例です。意見が割れたら提案者が計画を直し、再び両者が点検します。</p>
+    </section>
+
+    <section id="workflow" aria-labelledby="workflow-title">
+      <p class="topic">生成AIとの研究の進め方</p>
+      <h2 id="workflow-title">何を試すか、どう確かめるかを分ける</h2>
       <div class="pair">
-        <figure class="formula">
-          <div>CH₃C(=O)<b>OH</b> ＋ <b>H</b>OCH₂CH₃</div>
-          <figcaption>酢酸 ＋ エタノール</figcaption>
-          <div class="arrow" aria-label="水1分子分を除いて結合">↓</div>
-          <div>CH₃C(=O)OCH₂CH₃ ＋ <b>H₂O</b></div>
-          <figcaption>酢酸エチル ＋ 水</figcaption>
-        </figure>
         <div>
-          <p>スペクトルが似た既知分子から、酸やアルコールに相当する部分を取り出しました。</p>
-          <p>計算上で<strong class="warn">水1分子分</strong>を引いてつなぎ、前駆体イオンから求めた中性分子の質量と照合しました。</p>
+          <h3>仮説を選ぶまで</h3>
+          <div class="process">
+            <p class="claude">Claude が文献と過去の失敗を調査</p>
+            <p class="codex">Codex が仮説を Issue に記録</p>
+            <p>両者が議論し、Claude が優先順位を提案</p>
+            <p class="person">人が着手を承認</p>
+          </div>
+        </div>
+        <div>
+          <h3>実験して結果を残すまで</h3>
+          <div class="process">
+            <p class="codex">Codex が実装し、変更案を提出</p>
+            <p class="auto">共通の手順で採点し、テストを自動実行</p>
+            <p class="claude">Claude がコードと結果を点検</p>
+            <p class="person">人が採否と理由を記録</p>
+          </div>
         </div>
       </div>
-      <p class="rule">質量が一致しても異性体が残ります。予測モデルで候補を採点し、元の25位と入れ替えるかを決めました。</p>
-      <p class="source">図は計算手順を示す模式例です。実験では置換基の交換と、糖やアセチル基を加える二段階の変換も試しました。</p>
+      <p class="rule">コードの変更案と結果をプルリクエスト（PR）にまとめます。GitHub Actions がテストを実行し、実験終了時には台帳に結果を残します。次の調査はその記録から始まります。</p>
     </section>
 
-    <section id="request" aria-labelledby="request-title">
-      <h2 id="request-title">AIには、何をどう数えるかまで伝える</h2>
-      <p>候補を入れ替えると、正解が新たに入ることも、押し出されることもあります。両方を確認できる集計を頼みます。</p>
-      <div>
-        <p class="topic">生成AIへの依頼例</p>
-        <blockquote>
-          <p>各分子の正解順位を（変更前、変更後）の組で渡します。圏外は26位とします。</p>
-          <p>正解が上位25件に<strong>入った分子</strong>と<strong class="warn">外れた分子</strong>を別々に数える Python コードを書いてください。25位と26位が入れ替わる例で動作も確かめてください。</p>
-        </blockquote>
-      </div>
+    <section id="human" aria-labelledby="human-title">
+      <p class="topic">生成AIとの研究の進め方</p>
+      <h2 id="human-title">研究者はどこで判断するか</h2>
+      <p>AIが提案を出すたびに、研究者は次の判断に必要な証拠を求めます。</p>
+      <dl>
+        <div><dt class="person">実験を始める前</dt><dd>何を変えれば、どの失敗が減るのか。比較対象と計算時間を確認して着手を決めます。</dd></div>
+        <div><dt class="person">評価方法を変える前</dt><dd>評価に使う分子や指標が変わると、結果の意味も変わります。変更には人の承認が必要です。</dd></div>
+        <div><dt class="person">結果が出た後</dt><dd>別の分子でも改善を期待できるかを検討し、コードの採用と外部への提出を判断します。</dd></div>
+      </dl>
+      <p class="rule">この分担で、質量スペクトルから分子構造を推定する課題に取り組みました。</p>
     </section>
 
-    <section id="test" aria-labelledby="test-title">
-      <h2 id="test-title">AIが書いたコードを手計算で確かめる</h2>
-      <p>まず架空の3分子を使います。Aは圏内に入り、Bは外れます。Cは順位が下がっても圏内のままです。</p>
-      <div class="pair wide">
-        <pre><code id="example">ranks = [(26, 25), (25, 26), (1, 2)]
-gained = lost = 0
-for before, after in ranks:
-    if <b>before &gt; 25 &gt;= after</b>:
-        gained += 1
-    if <b>before &lt;= 25 &lt; after</b>:
-        lost += 1
-print(gained, lost)</code></pre>
-        <table class="examples" aria-label="テスト用の架空の正解順位">
-          <thead><tr><th>分子</th><th>変更前</th><th>変更後</th><th>手計算</th></tr></thead>
-          <tbody>
-            <tr><th>A</th><td>26位</td><td>25位</td><td><strong>入る</strong></td></tr>
-            <tr><th>B</th><td>25位</td><td>26位</td><td><strong class="warn">外れる</strong></td></tr>
-            <tr><th>C</th><td>1位</td><td>2位</td><td>圏内</td></tr>
-          </tbody>
-        </table>
+    <section id="spectra" aria-labelledby="spectra-title">
+      <p class="topic">分子構造推定への応用</p>
+      <h2 id="spectra-title">断片の質量から、元の分子構造を推定する</h2>
+      <p>CASMI 2026では、未知分子のイオンを壊して得た質量スペクトル（MS/MS）を読み、もっともらしい構造を最大25件、順位をつけて提出しました。</p>
+      <div class="pair">
+        <figure>
+          <svg class="spectrum" viewBox="0 0 480 232" role="img" aria-label="断片イオンごとに質量電荷比と強度が異なるスペクトル模式図">
+            <path d="M32 24V190H466" fill="none" stroke="#254b77" stroke-width="2"/>
+            <path d="M62 189V173M78 189V112M123 189V154M157 189V65M175 189V183M234 189V97M290 189V26M308 189V163M365 189V117M420 189V172" stroke="#145ac4" stroke-width="5"/>
+            <g font-size="19" fill="#143d70"><text x="45" y="34">信号強度</text><text x="288" y="221">質量電荷比 m/z</text></g>
+          </svg>
+          <figcaption>模式図。棒の位置はイオンの質量電荷比、高さは信号強度を表します。</figcaption>
+        </figure>
+        <div>
+          <h3>正解の順位で得点が変わる</h3>
+          <table class="scores">
+            <thead><tr><th>正解の順位</th><th>1位</th><th>2位</th><th>25位</th><th>圏外</th></tr></thead>
+            <tbody><tr><th>得点</th><td>1</td><td>0.5</td><td>0.04</td><td>0</td></tr></tbody>
+          </table>
+          <p>各分子で正解順位の逆数を取り、全分子で平均した値が評価指標の MRR@25 です。</p>
+        </div>
       </div>
-      <p class="rule">出力は <strong><samp>1 1</samp></strong>。入った分子と外れた分子が各1件で、手計算と一致します。</p>
-      <a class="source download" id="download" download="check_ranks.py" hidden>説明用のPythonコードを保存</a>
+      <p class="rule">首位の正解を一つ2位に下げると、圏外の正解を25位に13件入れてようやく損失を補えます。</p>
+    </section>
+
+    <section id="errors" aria-labelledby="errors-title">
+      <p class="topic">分子構造推定への応用</p>
+      <h2 id="errors-title">正解が候補にない場合と、順位が低い場合</h2>
+      <p>まず公開手法を再現し、正解が分かっている手元の186分子で失敗を分類しました。</p>
+      <div class="pair">
+        <div>
+          <p class="measure">12 <small>分子が圏外</small></p>
+          <p>元の上位25候補を並べ替えても正解は入りません。観測した断片から候補を作る方法を試しました。</p>
+        </div>
+        <div>
+          <p class="measure">77 <small>分子が2〜25位</small></p>
+          <p>正解は候補にあります。よく似た異性体を区別する証拠を探し、候補の順番を見直しました。</p>
+        </div>
+      </div>
+      <p class="rule">残る<strong>97分子はすでに正解が1位</strong>でした。順位を変えるときは、正しい首位を崩す危険も調べました。</p>
+    </section>
+
+    <section id="generate" aria-labelledby="generate-title">
+      <p class="topic">分子構造推定への応用</p>
+      <h2 id="generate-title">断片を手掛かりに、候補を新しく作る</h2>
+      <div class="pair">
+        <figure class="reaction">
+          <div>CH₃C(=O)<b>OH</b> ＋ <b>H</b>OCH₂CH₃</div>
+          <figcaption>酢酸とエタノール</figcaption>
+          <div>↓</div>
+          <div>CH₃C(=O)OCH₂CH₃ ＋ <b>H₂O</b></div>
+          <figcaption>酢酸エチルと水。青は水に相当する部分です。</figcaption>
+        </figure>
+        <div>
+          <h3>エステルやアミドの再構成</h3>
+          <p>似たスペクトルを示す既知分子から、酸やアルコール、アミンに相当する部分を取り出しました。</p>
+          <p>計算上でつなぎ直し、前駆体イオンから求めた中性質量と照合しました。</p>
+        </div>
+      </div>
+      <dl>
+        <div><dt>置換基の交換</dt><dd>類似分子の単結合を切り、断片の質量と合う部分を使って別の組み合わせを作りました。</dd></div>
+        <div><dt>二段階の変換</dt><dd>中間体に対応する質量のピークがある場合に、糖やアセチル基を加えました。</dd></div>
+      </dl>
+      <p class="source">構造式は候補生成の模式例です。質量の一致だけでは反応経路や構造は確定しません。</p>
+    </section>
+
+    <section id="identify" aria-labelledby="identify-title">
+      <p class="topic">分子構造推定への応用</p>
+      <h2 id="identify-title">同じ分子式の候補をどう見分けるか</h2>
+      <figure class="reaction">
+        <div>C₆H₅<b>–O–CH₃</b>　 C₆H₅<b>–CH₂–OH</b></div>
+        <figcaption>アニソールとベンジルアルコール。どちらも C₇H₈O で、青い部分の原子のつながりが違います。</figcaption>
+      </figure>
+      <dl>
+        <div><dt>相補的な断片</dt><dd>同じ結合の両側に対応する断片を、正イオンと負イオンの別々の測定で探しました。</dd></div>
+        <div><dt>類縁体の情報</dt><dd>分子式が異なる二つの類縁体を使い、どちらも同じ候補を支持するかを調べました。</dd></div>
+        <div><dt>実測した異性体</dt><dd>異性体に共通する信号の影響を抑え、ピークの違いと部分構造の違いを関連付けました。</dd></div>
+      </dl>
+      <p class="source">構造式は異性体の説明例です。正負両方の一致を求めた実験では、両方を測定した72分子で元の順位付けを上回れませんでした。</p>
+    </section>
+
+    <section id="rank" aria-labelledby="rank-title">
+      <p class="topic">分子構造推定への応用</p>
+      <h2 id="rank-title">候補の順位を変える根拠を探す</h2>
+      <p>一つの予測が外れたとき、別の情報でも同じ候補が有力になるかを調べました。</p>
+      <dl>
+        <div><dt>12モデルの予測</dt><dd>8モデルと4モデルの二群に分け、両方が支持する候補に加点しました。元の1位は固定して、2〜25位を並べ替えました。</dd></div>
+        <div><dt>実測ライブラリ</dt><dd>既知物質の実測スペクトルと似ているために首位に上がった候補を、他の予測も支持するか確かめました。</dd></div>
+        <div><dt>質量の校正</dt><dd>同じ測定群の他の分子から質量のずれを推定し、補正後の質量で候補を選び直しました。</dd></div>
+      </dl>
+      <p class="rule">質量校正では、一方の標本で正解を首位に戻せても、別の標本で正しい首位を崩しました。提出は見送りました。</p>
+    </section>
+
+    <section id="case" aria-labelledby="case-title">
+      <p class="topic">分子構造推定への応用</p>
+      <h2 id="case-title">AIと検証した例　候補を増やせば正解も増えるか</h2>
+      <blockquote>「候補を追加するコードを書き、同じ186分子で正解が25位以内に入る数と外れる数を別々に集計してください」</blockquote>
+      <div class="pair">
+        <div>
+          <h3>生成の段階</h3>
+          <p>3通りの方法で、従来の47種類の変換では作れなかった正解を<strong>16分子</strong>で生成できました。</p>
+          <p>ただし、元のシステムは他の経路からも候補を集めています。</p>
+        </div>
+        <div>
+          <h3>最終候補の段階</h3>
+          <table class="scores">
+            <tbody>
+              <tr><th>変更前の25位以内</th><td>174分子</td></tr>
+              <tr><th>圏外の12分子から入った数</th><td>＋0</td></tr>
+              <tr><th>押し出された数</th><td>−2</td></tr>
+              <tr><th>変更後の25位以内</th><td>172分子</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="rule">次の問いは、圏外の12分子で正解を作れなかったのか、作った後の選別で落としたのかです。</p>
+      <p class="source">依頼文は説明用です。<a href="https://github.com/kazu-dota/CASMI-2026/pull/88">実際の実験</a>では186分子中36分子で候補を入れ替えました。</p>
+    </section>
+
+    <section id="compare" aria-labelledby="compare-title">
+      <p class="topic">結果と振り返り</p>
+      <h2 id="compare-title">手元で最も伸びた方法も、最終評価では基準と同点</h2>
+      <p>代表的な実験の MRR@25 を比べます。数値が高いほど正解が上位にあります。</p>
+      <table class="scores">
+        <thead><tr><th>比較した方法</th><th>手元の186分子</th><th>公開評価</th><th>最終評価</th></tr></thead>
+        <tbody>
+          <tr><th>公開手法の再現</th><td>0.6602</td><td>0.532</td><td>0.370</td></tr>
+          <tr><th>両モデル群の支持を加点</th><td>0.6604</td><td>0.532</td><td><strong>0.372</strong></td></tr>
+          <tr><th>候補構造を生成</th><td>0.6598</td><td>0.532</td><td>0.370</td></tr>
+          <tr><th>実測照合による首位変更を再検討</th><td><strong>0.6844</strong></td><td>0.528</td><td>0.370</td></tr>
+          <tr><th>実測異性体の差で判定</th><td>0.6576</td><td colspan="2">未提出</td></tr>
+          <tr><th>候補の取得元と実測値を併用</th><td>0.6737</td><td>0.532</td><td>0.370</td></tr>
+        </tbody>
+      </table>
+      <p class="source">手元の186分子は繰り返し使った探索用の標本です。公開評価と最終評価では、それぞれ別の非公開データを使います。</p>
+    </section>
+
+    <section id="outcome" aria-labelledby="outcome-title">
+      <p class="topic">結果と振り返り</p>
+      <h2 id="outcome-title">最終順位は925位、公開評価では見えない差もあった</h2>
+      <div class="statistics">
+        <p>公開評価（Public）<b>0.532</b></p>
+        <p>最終評価（Private）<b>0.372</b></p>
+        <p>最終順位<b>925位</b></p>
+      </div>
+      <p>公開手法の再現と、両モデル群の支持を加点した方法は、公開評価では同じ0.532でした。最終評価では後者が0.002上回りました。</p>
+      <p>手元の186分子では、正解順位が上がったのは6分子、下がったのは7分子でした。別の標本で同じ改善が得られるかは分かりません。</p>
+      <div class="links"><a href="https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/leaderboard">大会の順位表</a><a href="https://github.com/kazu-dota/CASMI-2026/blob/main/showcase/README.md">実験別の評価記録</a></div>
+    </section>
+
+    <section id="lessons" aria-labelledby="lessons-title">
+      <p class="topic">結果と振り返り</p>
+      <h2 id="lessons-title">なぜ改善が頭打ちになったのか</h2>
+      <p>振り返ると、AIと短時間で多くの案を試せるようになり、同じ標本で見つけた例外に合わせて手法を選ぶ機会も増えました。</p>
+      <dl>
+        <div><dt>公開手法への依存</dt><dd>公開コードを再現した後、既存の順位付けを少しずつ変える作業に時間を使いました。</dd></div>
+        <div><dt>部分的な成功</dt><dd>異性体500組を見分ける正解率は63.6%から89.2%に上がりましたが、実際の上位2候補に適用すると得点が下がりました。</dd></div>
+        <div><dt>過適合の懸念</dt><dd>同じ分子で仮説を作り、その分子で採否も決めました。未知の分子に対する効果を独立に確認できていません。</dd></div>
+      </dl>
+      <p class="source">公開評価と最終評価の差だけからは、過適合の大きさと標本の難しさの違いを切り分けられません。</p>
     </section>
 
     <section id="results" aria-labelledby="results-title">
-      <h2 id="results-title">正解が25位以内に入る分子は174から172に減少</h2>
-      <p>手元の186分子で3通りの生成法を試し、36分子で候補を入れ替えました。</p>
-      <div class="pair">
-        <table aria-label="変更前後の上位25候補への正解の出入り">
-          <thead><tr><th>正解が25位以内の分子</th><th>分子数</th></tr></thead>
-          <tbody>
-            <tr><th>変更前</th><td>174</td></tr>
-            <tr><th>圏外の12分子から入った</th><td>＋0</td></tr>
-            <tr><th>圏外に出た</th><td class="warn">−2</td></tr>
-            <tr><th>変更後</th><td><b>172</b></td></tr>
-          </tbody>
-        </table>
-        <div>
-          <p>圏外だった12分子では、正解が新たに入った例はありません。今回の方法では、候補を増やしても改善しませんでした。</p>
-          <p><strong>次にAIに頼むこと</strong><br>圏外の12分子について、正解を生成できなかったのか、生成後の選別で落としたのかを分けてください。</p>
-        </div>
-      </div>
-      <div class="links">
-        <a href="https://github.com/kazu-dota/CASMI-2026/pull/88">候補生成の実験記録</a>
-        <a href="./showcase/results/87/metrics.json">186分子の集計</a>
-        <a href="./showcase/talk.html">他の化学的アプローチ</a>
-        <a href="https://github.com/kazu-dota/CASMI-2026/releases/latest/download/experiment-loop.zip">実験のひな形（ZIP）</a>
-      </div>
+      <p class="topic">結果と振り返り</p>
+      <h2 id="results-title">次の研究では、AIに実験の止め方も伝える</h2>
+      <p>振り返り後、次の研究に使う実験のひな形に、着手前の原則を追加しました。</p>
+      <dl>
+        <div><dt>独自の仮説</dt><dd>公開資料は出典を示して考え方だけを借り、自分たちの比較基準で失敗を探します。</dd></div>
+        <div><dt>独立した検証</dt><dd>最終確認用の分子を先に取り分けます。方法を固定した後に一度だけ評価します。</dd></div>
+        <div><dt>撤退条件</dt><dd>計算予算を先に決め、裏づけのある仮説が尽きたら止めます。</dd></div>
+      </dl>
+      <blockquote>次の依頼例　「手元の失敗を分類し、仮説を一つ提案してください。何と比べ、どんな結果なら棄却するかを、実装の前に示してください」</blockquote>
+      <div class="links"><a href="./showcase/talk.html">化学実験の詳細</a><a href="https://github.com/kazu-dota/CASMI-2026/blob/main/showcase/retrospective.md">振り返り</a><a href="https://github.com/kazu-dota/CASMI-2026/blob/main/starter/AGENTS.md">改訂後の運用原則</a><a href="https://github.com/kazu-dota/CASMI-2026/releases/latest/download/experiment-loop.zip">実験のひな形（ZIP）</a></div>
     </section>
   </main>
   <nav aria-label="スライド操作" hidden>
@@ -330,7 +496,7 @@ print(gained, lost)</code></pre>
     });
     addEventListener("keydown", event => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
-      const positions = {ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: slides.length - 1};
+      const positions = {ArrowRight: current + 1, ArrowLeft: current - 1, PageDown: current + 1, PageUp: current - 1, Home: 0, End: slides.length - 1};
       if (Object.hasOwn(positions, event.key)) {
         event.preventDefault();
         go(positions[event.key]);
@@ -338,11 +504,6 @@ print(gained, lost)</code></pre>
     });
     document.querySelector("nav").hidden = false;
     show();
-
-    const download = document.getElementById("download");
-    const code = document.getElementById("example").textContent + "\n";
-    download.href = URL.createObjectURL(new Blob([code], {type: "text/plain;charset=utf-8"}));
-    download.hidden = false;
   </script>
 </body>
 </html>
