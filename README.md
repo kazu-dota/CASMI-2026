@@ -24,6 +24,7 @@ Kaggle「Enveda CASMI 2026」(LC-MS/MS → SMILES、MRR@25)を、Claude Code と
 - 共通原則: [AGENTS.md](AGENTS.md)(Claude は [CLAUDE.md](CLAUDE.md) から取り込む)
 - 設計の詳細: [docs/design.md](docs/design.md)
 - コンペの事実: [COMPETITION.md](COMPETITION.md)
+- 他のコンペで使う場合は [汎用 ZIP の配布手順](docs/experiment-loop-release.md) を参照してください。
 
 ## 全体像
 

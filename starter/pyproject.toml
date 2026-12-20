@@ -1,0 +1,40 @@
+[project]
+name = "experiment-loop"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["jsonschema>=4.21", "pyyaml>=6.0"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["competition", "harness", "scripts"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.harness]
+primary_metric = "accuracy"
+higher_is_better = true
+max_file_mb = 5
+protected_paths = ["harness/eval/", "competition/eval_impl.py", "competition/cv_split.py", "COMPETITION.md"]
+forbidden_globs = [
+    "data/*", "input/*", "kaggle.json", ".env", ".env.*", "*.parquet", "*.feather",
+    "*.npy", "*.npz", "*.h5", "*.hdf5", "*.pt", "*.pth", "*.ckpt", "*.safetensors",
+    "*.onnx", "*.lmdb", "experiments/*/artifacts/*",
+]
+human_only_labels = ["approved:ready", "approved:eval-change", "approved:submit"]
+experiment_branch_prefix = "exp/"
+experiment_pr_sections = ["## 仮説", "## 変更", "## 結果", "## 結論"]
+other_pr_sections = ["## 変更"]

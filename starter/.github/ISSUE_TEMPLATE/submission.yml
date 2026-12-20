@@ -1,0 +1,21 @@
+name: 提出候補
+description: 採用判断と提出履歴を研究用の Issue から分ける
+title: "[submit] "
+labels: ["kind:submission"]
+body:
+  - type: input
+    id: source
+    attributes:
+      label: 実験 ID と確定したコードの版
+    validations: { required: true }
+  - type: textarea
+    id: decision
+    attributes:
+      label: 提出理由と独立評価の結果
+    validations: { required: true }
+  - type: textarea
+    id: execution
+    attributes:
+      label: 実行条件と重複確認
+      description: データの版、実行時間、過去の提出 ID、今回の目的
+    validations: { required: true }
