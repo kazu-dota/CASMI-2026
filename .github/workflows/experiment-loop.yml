@@ -1,0 +1,77 @@
+name: Experiment loop ZIP
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.event.action != 'closed' || github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.action == 'closed' && github.event.pull_request.merge_commit_sha || github.sha }}
+      - uses: astral-sh/setup-uv@v5
+      - name: Build and check package
+        run: |
+          uv run --locked python scripts/build_starter.py
+          uv run --locked pytest -q tests/test_starter_archive.py
+          (cd dist && sha256sum --check experiment-loop.zip.sha256)
+          unzip -q dist/experiment-loop.zip -d "$RUNNER_TEMP"
+      - name: Test the extracted project outside the original checkout
+        working-directory: ${{ runner.temp }}/experiment-loop
+        run: |
+          for script in scripts/*.sh; do
+            test -x "$script"
+            bash -n "$script"
+          done
+          uv sync
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run pytest -q
+          git init -q -b main
+          git add .
+          uv run python scripts/guard_files.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: experiment-loop
+          path: |
+            dist/experiment-loop.zip
+            dist/experiment-loop.zip.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    needs: package
+    if: github.event.action == 'closed' && github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: experiment-loop
+      - name: Publish the verified ZIP to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          sha256sum --check experiment-loop.zip.sha256
+          tag="experiment-loop-$SOURCE_SHA"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release download "$tag" --dir previous --pattern 'experiment-loop.zip*'
+            cmp experiment-loop.zip previous/experiment-loop.zip
+            cmp experiment-loop.zip.sha256 previous/experiment-loop.zip.sha256
+          else
+            gh release create "$tag" experiment-loop.zip experiment-loop.zip.sha256 \
+              --target "$SOURCE_SHA" --title "実験ループ #$PR_NUMBER" \
+              --notes "PR #$PR_NUMBER のマージ時点の汎用実験ループです。展開後に README.md を参照してください。"
+          fi

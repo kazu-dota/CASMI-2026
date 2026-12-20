@@ -1,0 +1,35 @@
+name: 実験の仮説
+description: 自前の基準で観測した失敗と、それを説明する仮説を一つ提案する
+title: "[idea] "
+labels: ["kind:idea", "status:idea"]
+body:
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 失敗の根拠
+      description: 自前の手法、探索データ、母数、失敗件数、失敗した工程
+    validations: { required: true }
+  - type: textarea
+    id: mechanism
+    attributes:
+      label: 仮説と独自性
+      description: 新しく使う情報と改善の理由。参考にした原理の出典と自分で考えた部分を分ける
+    validations: { required: true }
+  - type: textarea
+    id: contrast
+    attributes:
+      label: 対照と反証
+      description: 自前の比較基準、追加要素を外す比較、想定する反論
+    validations: { required: true }
+  - type: textarea
+    id: evaluation
+    attributes:
+      label: 評価設計
+      description: 探索用と最終確認用の区別、重複対策、主要指標、意味のある最小の差
+    validations: { required: true }
+  - type: textarea
+    id: budget
+    attributes:
+      label: 予算と撤退条件
+      description: 最小検証、同系統の過去実験と合計予算、続行・中止の条件
+    validations: { required: true }
