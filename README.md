@@ -7,7 +7,7 @@
 | 読みたい内容 | 入口 |
 | --- | --- |
 | 何を試し、どこで失点したか | [9実験の比較と実行例](showcase/README.md) |
-| 化学構造とスペクトルの関係 | [図解スライド全24枚](showcase/talk.html) を保存してブラウザで開く |
+| 手元で正解が9問増えたのに、本番で得点が伸びなかったのはなぜか | [図解スライド全14枚を開く](https://kazu-dota.github.io/CASMI-2026/showcase/talk.html) |
 | 手元の改善が最終評価に移らなかった理由 | [振り返りと次の検証計画](showcase/retrospective.md) |
 | 公開用ファイルの切り出し方 | [配布手順](docs/public-export.md) |
 
