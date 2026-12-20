@@ -1,4 +1,22 @@
-# CASMI-2026 — Kaggle エージェントループ基盤
+# CASMI 2026｜質量スペクトルから分子構造を推定する
+
+[Enveda CASMI 2026](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/leaderboard) で **最終925位、Private 0.372**。Public は950位、0.532でした。
+
+正解の構造が候補に入らない場合と、候補にはあるのに順位が低い場合を分けて調べました。公開手法の再現から、候補生成、異性体の識別、複数モデルの順位統合までの記録です。
+
+| 読みたい内容 | 入口 |
+| --- | --- |
+| 何を試し、どこで失点したか | [9実験の比較と実行例](showcase/README.md) |
+| 化学構造とスペクトルの関係 | [図解スライド全24枚](showcase/talk.html) を保存してブラウザで開く |
+| 手元の改善が最終評価に移らなかった理由 | [振り返りと次の検証計画](showcase/retrospective.md) |
+| 公開用ファイルの切り出し方 | [配布手順](docs/public-export.md) |
+
+Python 3.11 以上で `python showcase/demo.py` を実行すると、架空の候補を使って順位の変化を確認できます。競技データや GPU は不要です。
+
+<details>
+<summary>開発者向けの実験基盤と運用手順</summary>
+
+## Kaggle エージェントループ基盤
 
 Kaggle「Enveda CASMI 2026」(LC-MS/MS → SMILES、MRR@25)を、Claude Code と Codex のマルチエージェントで進めるためのリポジトリです。
 コンペ固有の部分(`competition/`、`COMPETITION.md`)と汎用の基盤(`harness/`、`.github/`、`.agents/`、`scripts/`)を分けてあり、後者は他のコンペでも使い回す前提です。
@@ -126,3 +144,5 @@ sudo apt install -y task-spooler tmux   # GPU キュー
 | `wiki/` | 知識ベース | 記録 |
 
 > 競技データ(CC BY-NC 4.0)とモデルの重みはコミットしません。CI が検査します。
+
+</details>
