@@ -1,81 +1,351 @@
 <!doctype html>
-<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>断片から分子を読む ｜ Enveda CASMI 2026 挑戦記</title>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分子の正体を当てる ｜ CASMI 2026</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#102e34;color:#11373d;font-family:"Yu Gothic UI","Hiragino Sans",sans-serif;line-height:1.6}main{margin:auto;max-width:1600px}section{background:#faf8f0;padding:2% 5%;min-height:calc(100dvh - 58px);display:flex;flex-direction:column;justify-content:center;font-size:clamp(17px,min(1.45vw,2.52vh),27px)}header,footer,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:1em}header,small,footer,b,label{font:700 .72em/1.5 Consolas,monospace;letter-spacing:.06em}header{padding-bottom:1em;border-bottom:1px solid #97afa9;color:#106c63}h1,h2,h3,p{margin:0}h2{margin:.65em 0;font-size:1.88em;line-height:1.34;letter-spacing:-.04em}h1{font-size:3.45em;line-height:1.16;letter-spacing:-.07em;margin:.35em 0}h3{font-size:1.15em}p+p{margin-top:.8em}strong,a{color:#087268}em{font-style:normal;color:#ffac80}.grid{display:grid;grid-template-columns:1fr 1fr;gap:4%;align-items:center;flex:1}.panel,.dark{background:#103b40;color:#fdf9ee}.panel{padding:1.25em;border-radius:5px}.dark header,.panel small,.dark strong{color:#8ee1c7}.dark footer{color:#ccded8}.big{font:500 2.55em/1.2 Georgia,serif;font-variant-numeric:tabular-nums;margin:.16em 0}footer{border-top:1px solid #97afa9;padding-top:1em;margin-top:1.25em;color:#486566}footer span:last-child{flex-shrink:0}.row{border-bottom:1px solid #507074;padding:.52em 0}.panel b{color:#94e6ca;font-size:.85em}svg{display:block;width:100%;height:auto}nav{height:58px;background:#102e34;color:white;position:sticky;bottom:0;justify-content:center;padding:0 10px;gap:10px}button,select{font:inherit;background:#225158;color:white;border:0;padding:.4em .75em;border-radius:4px;cursor:pointer;max-width:55vw}button:hover,button:focus-visible{background:#087268}button:disabled{opacity:.45}progress{width:14vw;accent-color:#ffac80;height:6px}input{width:100%;accent-color:#ffac80}.track{height:.65em;background:#32565a;margin:.3em 0 .95em}.track i{display:block;height:100%;background:#8ee1c7}.track i.alt{background:#ffac80}table{width:100%;border-collapse:collapse;font-size:.88em;text-align:right}td,th{padding:.55em .15em;border-bottom:1px solid #527379}td:first-child,th:first-child{text-align:left}th{color:#8ee1c7}a{display:block;padding:.4em 0}a:hover{color:#b04621}section[hidden]{display:none}
-@media(max-width:800px){section{padding:6%;font-size:17px}.grid{display:block}.grid>*+*{margin-top:1.4em}h1{font-size:2.8em}h2{font-size:1.55em}header,footer{font-size:12px}.panel{padding:1em}nav progress{display:none}nav{font-size:14px}nav button{min-height:40px}table{font-size:.82em}}
-@page{size:16in 9in;margin:0}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}main{max-width:none}section,section[hidden]{display:flex;break-after:page;height:9in;min-height:0;font-size:20px;padding:2% 5%}nav,input{display:none}.grid{display:grid}.grid>*+*{margin:0}}
-.speech{border-left:3px solid #da8051;padding-left:.8em;font-size:.92em} </style>
-<main></main>
-<nav aria-label="スライド操作"><button id="prev" aria-label="前へ">←</button><select aria-label="目次"></select><progress></progress><button id="next" aria-label="次へ">→</button><button onclick="print()">印刷</button></nav>
+:root{--paper:#faf9f3;--ink:#102f37;--muted:#4b6668;--sea:#05685d;--mint:#87e2bd;--rust:#aa4326;--coral:#ffac7e;--line:#c6d5ce;--nav:64px}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#102f37;font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-feature-settings:"palt";line-height:1.65}
+main{background:var(--paper)}
+section{width:100%;min-height:calc(100dvh - var(--nav));font-size:clamp(16px,min(1.48vw,2.48vh),30px);display:flex;flex-direction:column;padding:1.25em max(5vw,(100vw - 74em)/2) 1.1em;gap:.85em}
+[hidden]{display:none}
+header,footer,nav,.between,.legend{display:flex;align-items:center;justify-content:space-between;gap:1em}
+header{border-bottom:1px solid var(--line);padding-bottom:1em;font-size:.76em;font-weight:700;letter-spacing:.065em}
+.brand{letter-spacing:.13em;font-family:Consolas,monospace;white-space:nowrap}
+.chapters{display:flex;gap:2em;color:var(--muted)}
+.chapters .active{color:var(--sea);position:relative}
+.active:after{content:"";height:3px;position:absolute;background:currentColor;bottom:calc(-1em - 1px);left:0;right:0}
+article{flex:1;display:flex;flex-direction:column;justify-content:center;gap:1.15em}
+h1,h2,h3,p,figure,figcaption{margin:0}h1,h2,h3{line-height:1.38;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:3.1em;line-height:1.2}h2{font-size:2.03em}h3{font-size:1.19em}
+p{line-break:strict;text-wrap:pretty}p+p,h3+p{margin-top:.8em}
+strong,.good,a{color:var(--sea)}.warn{color:var(--rust)}
+.layout{display:grid;grid-template-columns: .92fr 1.2fr;align-items:center;gap:5%}
+.layout>*{min-width:0}.lead{font-size:1.15em}
+.eyebrow,figcaption,.tag{font-weight:700;font-size:.76em;letter-spacing:.075em}
+.eyebrow{color:var(--sea);margin-bottom:.5em}
+figure{padding:1.25em 1.5em;background:#e6efe9;border-radius:.45em}
+figcaption{color:var(--sea);margin-bottom:1em}
+.night,figure.ink{background:var(--ink);color:var(--paper);--line:#496467;--sea:var(--mint);--muted:#c0d7d2;--rust:var(--coral)}
+.night figure{background:#193f47}.night header{color:#d3e5e0}
+footer{border-top:1px solid var(--line);padding-top:.95em;font-size:.91em;justify-content:flex-start;font-weight:650}
+footer b{color:var(--sea);font-size:1.2em}
+.note{color:var(--muted);font-size:.8em;line-height:1.55;margin-top:1em}
+.num{font-family:Georgia,serif;font-size:2.45em;line-height:1.16;letter-spacing:-.04em;font-variant-numeric:lining-nums tabular-nums}
+.hero{font-size:3.65em}.center{text-align:center}
+.between{padding:.57em 0;border-bottom:1px solid var(--line)}.between:last-child{border-bottom:0}
+.between strong{white-space:nowrap}.eq{font-size:1.28em;letter-spacing:.012em;font-weight:700;line-height:1.5}
+figure .eq{margin:.65em 0}
+svg{display:block;width:100%;max-height:42vh;height:auto;font-family:inherit;overflow:visible}
+.tiles{display:grid;grid-template-columns:repeat(31,1fr);gap:.16em;margin:.8em 0}
+.tiles i{aspect-ratio:1;border-radius:50%;background:#a0b9b2}.tiles .rank{border-radius:2px;background:var(--sea)}.tiles .out{background:transparent;border:.12em solid var(--rust)}
+.legend{align-items:baseline;font-size:.86em}.legend div{display:grid;gap:.15em}
+.bar{display:grid;grid-template-columns:4.2em 1fr 4.6em;align-items:center;gap:.55em;margin:.8em 0}
+.bar i{display:block;height:.8em;width:var(--w);background:var(--sea)}.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.track{background:#36545a}.bar:last-of-type i{background:var(--rust)}
+input[type=range]{width:100%;accent-color:var(--coral);cursor:pointer;margin:.7em 0 0}
+.formula{display:flex;align-items:center;justify-content:center;gap:.4em;font-size:1.28em;line-height:1.4;font-weight:600;margin:.65em 0}
+.flow{display:grid;grid-template-columns:1.3fr .8fr .8fr;align-items:center;gap:.5em;padding:.53em 0;border-bottom:1px solid var(--line)}
+.flow:last-child{border:0}.flow span:not(:first-child){text-align:center}
+.molecule{font:700 1.25em Georgia,serif}.a{color:var(--sea)}.b{color:var(--rust)}
+.stats{display:flex;justify-content:space-around;text-align:center;gap:.5em;padding:.5em 0 1.2em;border-bottom:1px solid var(--line)}
+.stats div{display:grid;gap:.4em}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:.7em .25em;border-bottom:1px solid var(--line);text-align:right}
+th{font-size:.82em;color:var(--muted)}td:first-child,th:first-child{text-align:left}
+tbody tr:last-child td{border:0}
+small{font-size:.78em;color:var(--muted)}a{text-underline-offset:.22em}
+.sources a{display:block;margin:.5em 0}
+nav{position:sticky;bottom:0;background:#102f37;min-height:var(--nav);color:white;justify-content:center;padding:.45em 5vw;z-index:3}
+button,select{font:inherit;cursor:pointer;border:1px solid #547176;background:#193e45;color:white;border-radius:5px;min-height:42px;padding:0 .9em}
+button:hover,button:focus-visible,select:focus-visible{background:#27565e}
+button:disabled{opacity:.4;cursor:default}
+#next{color:#0b3938;background:var(--mint);border-color:var(--mint);font-weight:700}
+select{width:min(38vw,36em);min-width:0;text-overflow:ellipsis}
+progress{width:min(16vw,260px);height:5px;accent-color:var(--mint)}
+#counter{font:600 .9em Consolas,monospace;white-space:nowrap}
+@media(max-width:900px){
+ :root{--nav:58px}
+ section{padding:1em 5.5%;font-size:16px}header{font-size:.72em}
+ .chapters span:not(.active){display:none}.layout{grid-template-columns:1fr;gap:1em}
+ article{gap:.8em}h1{font-size:2.45em}h2{font-size:1.65em}figure{padding:.95em}
+ .legend{font-size:.76em}.num{font-size:2em}.hero{font-size:3.1em}
+ nav{gap:.45em;padding:.35em 3%;font-size:14px}nav button{padding:0 .65em}
+ nav select{flex:1}nav progress,nav #print{display:none}
+ .formula{font-size:1.11em}.eq{font-size:1.1em}.tiles{gap:.09em}
+ table,.flow{font-size:.91em}footer{align-items:baseline}
+}
+@media(max-width:370px){section{font-size:15px}nav{font-size:13px}.legend{gap:.35em}}
+@page{size:16in 9in;margin:0}
+@media print{
+ body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ nav,input{display:none}
+ section,section[hidden]{display:flex!important;min-height:0;height:9in;break-after:page;font-size:22px;padding:1.6em 3.5em}
+ section:last-child{break-after:auto}
+ svg{max-height:3.65in}
+ .layout{grid-template-columns:.92fr 1.2fr;gap:5%}
+}
+</style>
+</head>
+<body>
+<main aria-live="polite"></main>
+<nav aria-label="スライド操作">
+  <button id="prev" aria-label="前へ">← 前へ</button>
+  <select aria-label="目次"></select>
+  <progress aria-label="進み具合"></progress><span id="counter"></span>
+  <button id="next" aria-label="次へ">次へ →</button>
+  <button id="print">印刷</button>
+</nav>
 <script>
-const $=s=>document.querySelector(s), pages=[], two=n=>String(n).padStart(2,'0')
-function slide(ch,title,body,fig,foot,dark=false){
- pages.push({title,html:`<section class="${dark?'dark':''}" hidden><header><span>CASMI / 26　 ·　 ${ch}</span><span>${two(pages.length+1)}</span></header>${pages.length?'<h2>'+title+'</h2>':''}<div class="grid"><div>${body}</div><div class="${dark?'':'panel'}">${fig}</div></div><footer><span>${foot}</span><span>2026.12.15</span></footer></section>`})
+const $ = selector => document.querySelector(selector)
+const chapters = ['何を当てる？','どこで間違えた？','何を試した？','本番でどうなった？']
+const slides = []
+const two = n => String(n).padStart(2,'0')
+function slide(chapter, title, text, diagram, bridge, dark=false) {
+  const n = slides.length + 1
+  const trail = chapters.map((label,i) =>
+    `<span class="${i===chapter?'active':''}">${i+1}　${label}</span>`).join('')
+  slides.push({title, html:`
+    <section class="${dark?'night':''}" hidden aria-label="${n}枚目　${title}">
+      <header><span class="brand">CASMI / 2026</span><div class="chapters">${trail}</div></header>
+      <article>
+        ${n===1?'':'<h2>'+title+'</h2>'}
+        <div class="layout"><div>${text}</div>${diagram}</div>
+      </article>
+      <footer><b aria-hidden="true">→</b><span>${bridge}</span></footer>
+    </section>`})
 }
-const row=(n,t)=>'<div class="row"><b>'+n+'</b><br>'+t+'</div>'
-const bar=(n,val,p,alt=false)=>'<div class="line"><span>'+n+'</span><b>'+val+'</b></div><div class="track"><i class="'+(alt?'alt':'')+'" style="width:'+p+'%"></i></div>'
-const table=(...rows)=>'<table>'+rows.map((r,i)=>{let t=i?'td':'th';return '<tr>'+r.split('|').map(v=>'<'+t+'>'+v+'</'+t+'>').join('')+'</tr>'}).join('')+'</table>'
-const svg=(h,inside,label)=>'<svg role="img" aria-label="'+label+'" viewBox="0 0 500 '+h+'" fill="#faf8f0" font-size="18">'+inside+'</svg>'
-function peaks(y,heights,color='#91e4ca'){
- return '<path d="M20 '+y+'h455" stroke="#72908f"/>'+heights.map((v,i)=>'<path stroke="'+color+'" stroke-width="4" d="M'+(34+i*28)+' '+y+'v-'+v+'"/>').join('')
+function panel(caption, body, ink=false) {
+  return `<figure class="${ink?'ink':''}"><figcaption>${caption}</figcaption>${body}</figure>`
 }
-const spec=peaks(140,[8,32,7,15,100,10,19,50,12,23,75,20,7,109,13,36])
-function ring(x,y,para){
- return `<g transform="translate(${x} ${y})"><g fill="none" stroke="#8ee1c7" stroke-width="3"><path d="M0 -49L42 -24V24L0 49L-42 24V-24Z M-32 -22L0 -40 M33 -20V20 M0 39L-32 20 M0 -49V-76"/><path stroke="#ffac80" d="${para?'M0 49V76':'M42 -24L68 -39'}"/></g><text x="-12" y="-83">OH</text><text fill="#ffac80" x="${para?-17:71}" y="${para?96:-36}">CH₃</text></g>`
+const line = (label,value) => `<div class="between"><span>${label}</span><strong>${value}</strong></div>`
+const note = text => `<p class="note">${text}</p>`
+const svg = (height,label,body) => `<svg viewBox="0 0 500 ${height}" role="img" aria-label="${label}" fill="currentColor" font-size="19">${body}</svg>`
+function cresol(x,para) {
+  const bond = para ? 'M0 49V82' : 'M42 -24L74 -43'
+  return `<g transform="translate(${x} 119)" text-anchor="middle">
+    <g stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round">
+      <path d="M0 -49L42 -24V24L0 49L-42 24V-24Z M-32 -22L0 -40 M33 -20V20 M0 39L-32 20 M0 -49V-76"/>
+      <path stroke="var(--rust)" stroke-width="5" d="${bond}"/>
+    </g>
+    <g font-size="23" font-weight="700">
+      <text y="-85">OH</text>
+      <text x="${para?0:100}" y="${para?106:-44}" fill="var(--rust)">CH₃</text>
+    </g>
+    <text y="148" font-weight="700">${para?'B　向かい側':'A　隣同士'}</text>
+  </g>`
 }
-const pair=ring(116,135,false)+ring(365,135,true)+'<text x="66" y="266">o-クレゾール</text><text x="315" y="266">p-クレゾール</text>'
-slide('FIELD NOTES','断片から分子を読む','<small>ENVEDA CASMI 2026　/　KAGGLE</small><h1>断片から<br>分子を読む</h1><p>質量分析で未知の分子をどう絞り込むか。<br>化学の仮説を立て、AIと検証を繰り返した記録。</p>',svg(468,spec+'<text x="432" y="166">m/z</text><g transform="translate(0 185)">'+pair+'</g>','模式スペクトルと位置異性体の例'),'kazu02　 /　 ← → キーで移動　 ·　 下の目次から各章へ',true)
-slide('01　課題','分子を壊して、元の構造を推定する','<p>液体クロマトグラフィーで混合物を分け、イオン化する。質量分析計で特定のイオンを選び、衝突で壊して、断片を測る。これが LC-MS/MS だ。</p><p>横軸はイオンの質量を電荷数の絶対値で割った <strong>m/z</strong>、縦軸は信号の強さ。ピークの組み合わせが構造を探す手掛かりになる。</p>','<small>MS/MS　 ·　 説明用の模式図</small>'+svg(179,spec+'<text x="18" y="22">相対強度</text><text x="438" y="168">m/z</text>','断片の強度を示す棒スペクトル')+row('入力','同じ分子を複数条件で測ったスペクトル')+row('出力','分子ごとに最大25構造を順位付きで提出'),'Enveda CASMI 2026　 /　 訓練データは約254万スペクトル、約27.6万構造')
-const benz='<path fill="none" stroke="#8ee1c7" stroke-width="3" d="M0 -49L42 -24V24L0 49L-42 24V-24Z M-32 -22L0 -40 M33 -20V20 M0 39L-32 20"/>'
-const speech=t=>'<p class="speech"><strong>ここで伝えたいこと</strong><br>「'+t+'」</p>'
-slide('01　構造式の読み方','六角形の角には、炭素が隠れている','<p>まずはベンゼン。<strong>C は炭素、H は水素、O は酸素</strong>。元素記号の右下の小さな数字は原子の個数を表す。</p><p>線は原子同士の結合。二重線は二重結合を表す。ベンゼンでは電子が環全体に広がるため、実際の6本の炭素間結合は等価だ。</p>'+speech('右の六角形では、炭素の記号と炭素に付く水素を省きました。左右とも炭素6個、水素6個の同じ分子です。'),svg(260,'<g transform="translate(120 125)">'+benz+Array.from({length:6},(_,i)=>{let x=Math.sin(i*Math.PI/3),y=-Math.cos(i*Math.PI/3);return `<path stroke="#ffac80" stroke-width="2" d="M${x*60} ${y*60} L${x*85} ${y*85}"/><circle cx="${x*49}" cy="${y*49}" r="12" fill="#103b40"/><text text-anchor="middle" x="${x*49}" y="${y*49+6}">C</text><text text-anchor="middle" fill="#ffac80" x="${x*100}" y="${y*100+6}">H</text>`}).join('')+'</g><text x="234" y="137" font-size="32">＝</text><g transform="translate(377 125) scale(1.5)">'+benz+'</g>','ベンゼンの全原子を描いた図と省略した骨格式')+row('ベンゼン　C₆H₆','この例では、六角形の各頂点に水素が1個ずつ付いている。'),'構造式の読み方　 /　 次の例では、この水素を2個外し、それぞれ別の部品を付ける。')
-slide('01　構造式の読み方','クレゾールの水素は、どこに8個ある？','<p>ベンゼンの水素を2個、<strong>OH（水酸基）</strong> と <strong>CH₃（メチル基）</strong> に置き換える。「基」はここでは分子の一部分を指す。</p><p>OH は酸素を介して環につながる。CH₃ は炭素が環に直接つながり、その炭素には水素が3個付く。</p>'+speech('環に残った水素が4個。OH に1個、CH₃ に3個あるので、合計8個です。'),svg(255,ring(133,130,false)+'<g font-size="23"><text x="280" y="70">環　　C₆H₄</text><text x="280" y="115">＋　　OH</text><text x="280" y="160" fill="#ffac80">＋　　CH₃</text><path stroke="#8ee1c7" d="M280 180h176"/><text x="280" y="220">合計　C₇H₈O</text></g>','オルトクレゾールを環、水酸基、メチル基に分けて数える')+row('o-クレゾール','環の炭素6個とメチル基の炭素1個で、炭素は計7個。酸素は OH の1個。'),'構造式は原子のつながりを、分子式は原子の種類と数を表す。')
-slide('01　課題','質量が同じでも、結合する場所が違う','<p>例は分子式 <strong>C₇H₈O</strong> のクレゾール。ベンゼン環の OH を基準にすると、CH₃ が隣ならオルト体（o）、向かいならパラ体（p）。このように同じ部品が付く位置だけ違う分子を、位置異性体と呼ぶ。</p><p>同じ付加イオンなら理論上の m/z も同じ。候補に両方が残るので、断片の出方や参照スペクトルの違いを調べる。</p>',svg(285,pair,'オルト体とパラ体でメチル基の位置が異なる')+row('SMILES は構造の書き方。数字の1と1をつなぐと環になる。','Cc1ccccc1O　 /　 Cc1ccc(O)cc1'),'説明用の構造例。採点では互変異性体を正規化し、結合関係を表す InChIKey の先頭14文字を照合する。')
-slide('01　課題','正解が何位にあるかで、得点が変わる','<p>正解が r 位なら 1/r 点。25位までに入らなければ 0 点。全分子の平均が <strong>MRR@25</strong> になる。</p><p>例えば3分子が1位、2位、圏外なら、平均は (1 + 0.5 + 0) ÷ 3 = <strong>0.500</strong>。</p><p>正しい1位を2位に落とすと、25位で新しく12件拾っても取り返せない。</p>','<label for="rank">正解順位を動かす　 /　 1〜25位と圏外</label><div class="big" id="points" aria-live="polite"></div><input id="rank" type="range" min="1" max="26" value="2">'+bar('1位','1.00',100)+bar('2位','0.50',50)+bar('25位','0.04',4,true),'得点の例　 /　 1位を失う損失 0.50 に対し、圏外から25位への改善は 12 × 0.04 = 0.48')
-slide('02　実験の仕組み','私が組んだ実験ループ','<p>仮説ごとに GitHub Issue を1件作る。科学者役が化学的な根拠を問い、データサイエンティスト役が比較条件と撤退基準を決める。</p><p>議論が残れば起案者に戻す。人が着手を承認したら、実験ごとに作業場所と PR を分ける。棄却の理由も次の調査に渡す。</p>',row('01　調査 → 起案','Claude が公開情報を調査し、Codex が仮説を提案')+row('02　批判 → 優先順位 → 人の承認','Claude が化学、Codex が評価設計を点検')+row('03　実装 → 検証 → レビュー','Codex が実験し、Claude が変更をレビュー')+row('04　判断 → 記録 → 01 へ','人が統合・提出を判断。結果と根拠を Issue と PR に残す'),'設計上の役割分担　 /　 agents.yml と idea-review。全実験で全工程が自動実行されたわけではない。')
-slide('02　実験の仕組み','評価の手順を固定し、仮説だけを変える','<p>例えば「参照スペクトルの選び方を変えると精度が上がるか」。比較する分子をそろえ、変更前後で<strong>同じ分子の得点差</strong>を取る。</p><p>GPU はキューで順番に使う。評価コードと分割を変更するには人の承認が必要。失敗した実験も、理由を検索できる形に残す。</p>',row('Issue #21　 /　 先に決める','平均の改善が 0.005 以上かつ標準誤差の2倍以上。天然物群の悪化も確認する。')+row('実行　 /　 harness.eval.run','予測と正解を照合し、実験ごとの metrics.json に採点結果を保存。')+row('PR #26　 /　 判断を残す','自動テストとレビューを経て採否を記録。PR を閉じると CI が実験台帳を更新する設計。'),'標準誤差は標本による推定の揺れの目安。部分実験では、何を測ったかを別に明記する。')
-slide('02　実験の仕組み','どの分子を隠すかで、問いが変わる','<p>配布されたテスト用400分子は訓練データの写しだった。非公開テストの傾向は読めない。そこで、正解が分かる分子を取り分けて検証した。</p><p>同一構造をまとめて分割し、参照に別ライブラリの実測を残す条件と、正解の実測をすべて隠す条件を作った。どちらも候補に構造は残す。</p>',row('3,000 分子　 /　 val_big','初期の主指標 CV は、上の2条件で得た MRR の平均。')+row('250 分子　 /　 val_np','天然物の測定例。大きな集合での改善が天然物でも続くかを確認。')+row('186 分子　 /　 外部検証群','後半に導入。訓練集合外の天然物を抽出。公開モデルの事前学習との重複は不明。'),'#3・#78　 /　 後半の2群は仮説探索で繰り返し使用。未知データへの精度を保証する独立試験ではない。')
-slide('03　失点の診断','1位を外したとき、何を選んでいたか','<p>天然物250分子で、正解の参照スペクトルを隠して手元の基準モデルを走らせた。95分子で1位が正解。残る155分子を調べた。</p><p>そのうち<strong>135分子</strong>は、誤った首位が正解と同じ分子式だった。そこで、質量で絞った後に異性体を見分ける方法を探った。</p>','<small>天然物250分子　 /　 正解の順位</small>'+bar('1位','38.0%',38)+bar('2〜25位','55.6%',55.6)+bar('26位以下','6.4%',6.4)+'<div class="big"><em>87.1%</em></div>首位を外した155分子のうち、同一分子式の誤りが占めた割合。','#7　 /　 手元の AnalogRanker、参照を隠した条件。公開モデルや非公開テストの内訳とは区別する。')
-slide('03　公開手法の検証','公開コードから、似た分子の探し方を借りた','<p>公開された Parent Spectrum Evidence は、似たスペクトルを持つ既知の分子を「親」とし、構造を少し変えた候補も探す。</p><p>私はまず、ピーク強度の分布がどれだけ似ているかを測る<strong>エントロピー類似度</strong>を手元の検索に導入。コサイン類似度で選んだ100件を並べ直し、上位30件の重み付けにも使った。</p>','<small>#21　 /　 手元の主指標 CV</small><div class="big">0.6410 → 0.6507</div>'+row('差 +0.0097　 /　 標準誤差 0.0043','事前に決めた改善幅と標準誤差の条件を満たし、手元の基準モデルに採用。')+row('天然物・正解の参照なし','差 +0.0078。95%区間は −0.024 〜 +0.041 で、改善も悪化もあり得る。'),'公開パイプラインはすでに同じ類似度を使用。ここでの改善幅を Kaggle のスコアに足すことはできない。')
-slide('04　測定の読み方','同じ分子でも、測るイオンで位置が変わる','<p>質量分析で検出するのは電気を帯びた粒子、つまり<strong>イオン</strong>だ。M は電気的に中性の分子、H⁺ は陽子を表す。</p><p>クレゾールを例に、質量を整数に丸めて考える。炭素を12、水素を1、酸素を16とすると、7 × 12 + 8 × 1 + 16 = 108。</p>'+speech('同じ分子でも、陽子が1つ付くか外れるかで、ピークが見える場所が変わります。'),'<small>クレゾール C₇H₈O　 /　 計算例</small>'+row('中性分子 M','質量は約108 Da。Da は分子の質量の単位。')+row('陽子が付く　[M+H]⁺','電荷は +1。m/z は約109。')+row('陽子が外れる　[M−H]⁻','電荷は −1。m/z は約107。'),'両方のイオンが実際に観測されるとは限らない。以降の「付加イオン」は、こうしたイオンの形を区別する表記。')
-slide('04　異性体','複数の測定を、いつ平均するか','<p>衝突エネルギーを変えると、出やすい断片が変わる。先にピークを平均すると、特定の条件でだけ強いピークが目立たなくなる。</p><p>そこで同じ付加イオン同士で、測定ごとに最もよく似た参照を探し、<strong>最後に類似度を平均</strong>した。</p>',svg(162,peaks(70,[5,53,5,12,8,15,24,2,5,31,7,4,1,8,2,8])+peaks(150,[3,6,1,5,38,12,5,2,4,50,16,5,6,5,6,2],'#ffac80')+'<text x="325" y="30">低エネルギー</text><text x="325" y="112">高エネルギー</text>','衝突条件ごとのピーク変化の模式図')+table('201分子・同じ式の候補内|首位正解数','先にスペクトルを平均|136.5','各測定を照合してから平均|148.5','さらにエネルギーを近づける|149.5'),'#55　 /　 参照がある分子に限定。同点は按分。12件分の増加は異性体群内の結果で、全体の得点差は未検証。')
-slide('04　構造の置き換え','OH の水素を、メチル基に替えてみる','<p>フェノールは、ベンゼンの水素を1つ OH に置き換えた分子。今度はその <strong>O に付いた H</strong> を CH₃ に替える。できる構造はアニソールだ。</p><p>増減は CH₃ − H = CH₂。炭素1個と水素2個の分、質量は約14 Da 増える。</p>'+speech('アニソールは、さっきのクレゾールと同じ分子式です。でもメチル基が酸素を介して環につながっています。'),svg(255,'<g transform="translate(105 144)">'+benz+'<path d="M0 -49v-35" stroke="#8ee1c7" stroke-width="3"/><text x="-8" y="-90">O<tspan fill="#ffac80">—H</tspan></text></g><text x="218" y="143" font-size="32">→</text><g transform="translate(352 144)">'+benz+'<path d="M0 -49v-35" stroke="#8ee1c7" stroke-width="3"/><text x="-8" y="-90">O<tspan fill="#ffac80">—CH₃</tspan></text></g><text x="52" y="239">フェノール</text><text x="294" y="239">アニソール</text>','フェノールの酸素に付く水素をメチル基に替える')+table('構造|分子式|概算質量','フェノール|C₆H₆O|94 Da','アニソール|C₇H₈O|108 Da'),'#61 の変換規則の考え方を示す例。質量差だけではどの場所に変化が起きたかは分からない。')
-slide('04　候補生成','正解を8分子多く作れたのに、得点は下がった','<p>既知の分子対から、共通の骨格を残して一部分を入れ替える規則を集めた。例えば OH を OCH₃ に置き換えると、差は CH₂ になる。</p><p>この規則で正解を含む割合は<strong>3.2ポイント増加</strong>。一方で候補も約2.8倍になった。構造からスペクトルを予測する ICEBERG と GLACIER で採点し直した。</p>','<small>#61 → #63　 /　 天然物250分子・候補生成実験</small>'+table('採点する候補|平均件数|期待 MRR','元の上位30件|26.6|0.502','追加後の上位30件|29.1|0.463','元の30件＋新規15件まで|40.8|0.481')+row('採点枠を増やしても基準に届かず','新しい候補は正解も増やすが、既存の正解を押し下げる競争相手にもなる。'),'#49 を対照にした候補生成部分の比較。採点枠を固定したときの差の95%区間は −0.071 〜 −0.009。')
-slide('04　探索の限界','探索を広げる前に、改善の上限を計算した','<p>公開 0.531 系を外部186分子で実行。正解が25位までに入らなかった12分子のうち、低確信のリストを延長して拾えたのは<strong>45・59・140位の3件</strong>だった。</p><p>上位2件を守り、この3件をすべて3位に置き、他の分子に損失がないと仮定する。</p>','<small>#78　 /　 平均得点の増分の上限</small><div class="big">3 × ⅓ ÷ 186<br><em>≈ +0.0054</em></div>'+row('狙っていた +0.019 には最低11件が必要','低確信の分子だけを深く探す案はここで見送った。'),'26〜200位は複数の候補リストを交互につないだ探索用の順位。上限はこの標本と条件に限る。')
-slide('05　公開手法の再現','12モデルで、2位以下だけを並べ替える','<p>公開 Notebook の順位計算をそのまま再現した。参照との一致度が 0.80 未満で候補が3件以上のとき、既存4モデルと追加8モデルの評価を 45 対 55 で合わせ、元順位も加味する。</p><p>私が加えたのは、<strong>1位と候補集合が変わっていないかの検査</strong>と、保存した同じ候補から差を測る仕組みだ。</p>',table('#80　外部186分子|融合前|融合後','1位正解率|52.15%|52.15%','5位以内|79.57%|81.18%','25位以内|93.55%|93.55%','MRR@25|0.655009|0.660244')+row('次の仮説 #83　 /　 両群の合意を加点','両方が高く評価した候補を優遇。6分子で改善、7分子で悪化。平均差は +0.000112 にとどまった。'),'#80 → #83　 /　 追加加点の差の95%区間は −0.002619 〜 +0.002667。上積みは確認できなかった。')
-slide('05　構造の組み立て','どこをつなげば、エステルになる？','<p>酢酸とエタノールを部品として考える。酢酸の COOH から OH、エタノールの OH から H を引き、残った炭素と酸素をつなぐ。</p><p>できた酢酸エチルには <strong>−C(=O)−O−</strong> というつながりがある。これがエステルの目印だ。</p>'+speech('部品をつないだ後の質量は、2つの合計から水1個分を引いた値です。観測値に合う組み合わせを候補に残します。'),svg(270,'<g text-anchor="middle"><text x="116" y="30">酢酸</text><text x="365" y="30">エタノール</text><g font-size="24"><text x="250" y="79">CH₃−C(=O)−<tspan fill="#ffac80">OH　</tspan>＋　<tspan fill="#ffac80">H</tspan>−O−CH₂−CH₃</text><text x="250" y="128">↓</text><text x="250" y="179">CH₃−<tspan fill="#8ee1c7">C(=O)−O</tspan>−CH₂−CH₃　＋　<tspan fill="#ffac80">H₂O</tspan></text></g><text x="185" y="224">酢酸エチル</text><text x="428" y="224">水</text></g>','酢酸とエタノールから酢酸エチルと水ができるときの原子の収支')+row('概算質量　 /　 Da','60 ＋ 46 − 18 ＝ 88。C(=O) は炭素と酸素が二重結合でつながる部分。'),'#87 の再構成を説明するための例。計算上の構造の組み立てであり、試料内でこの反応が起きたことを示すものではない。')
-slide('05　独自の生成実験','断片を手掛かりに、候補を組み立て直す','<p>公開手法が出せなかった構造を探すため、観測ピークを条件に3つの生成方法を試した。</p><p>① 似た分子同士で置換基を交換する。<br>② 中間体に合う質量が見えたら、糖などを付ける。<br>③ 酸とアルコールなどをつなぎ直す。</p><p>質量が合うことは候補を残す根拠になる。結合位置の確定には追加の証拠が要る。</p>','<small>#87　 /　 生成物の中に正解があった分子数</small>'+table('評価群|従来の47変換|今回の3経路','外部186分子|9|20','天然物250分子|110|81')+row('外部群と天然物群で結果が逆転','外部群では生成した候補も延べ374件から913件に増えた。生成できた数だけで優劣は決められない。'),'同じ親検索・質量許容差で比較。生成数の上限は異なる。提出用には1位を守り、追加を最大1件に制限した。')
-slide('05　首位の再検討','どんな証拠がそろえば、1位を動かすか','<p><strong>#93</strong>　外部ライブラリとの照合で首位が変わった異性体を調べた。照合前まで一貫して首位だった候補を一定条件で戻すと、Public は 0.532 から 0.528 へ下がった。</p><p><strong>#97</strong>　そこで外部照合の昇格は保護し、主要な探索経路で首位への支持が記録されず、2位が上位5件にある場合に絞った。</p>',row('交換の条件　 /　 どちらか一方','最終2位の候補が2つの探索経路でともに首位。あるいは質量が近く、実測した異性体のピーク差が2位を支持。')+table('#97|交換|改善|悪化','外部186分子|9|5|0','天然物250分子|4|4|0')+row('残りの4件は得点が変わらない','上位2候補がどちらも誤りなら、入れ替えても正解の順位は動かない。'),'#93・#95・#97　 /　 交換対象は少数で、何度も見た標本での結果。新しい標本で再現するかは未確認。')
-slide('05　最終日の判断','外部群で6件救えても、採用しなかった','<p>装置の質量のずれが分かれば、誤った分子式を選び直せるかもしれない。例えば 500 Da で 2 ppm のずれは 0.001 Da だ。</p><p>同じ付加イオンで質量の近い<strong>別の分子</strong>から、ずれの中央値を推定した。対象自身は除き、補正後に別の式が強く支持される場合だけ首位を変更した。</p>',table('#99　質量校正|改善|悪化|MRR 差','外部186分子|6|0|+0.0161','天然物250分子|1|3|−0.0040')+row('判定条件　 /　 両方の群で純増','天然物群では正しい首位を3件崩した。外部群で救った6件のうち4件は #97 と重なる。')+row('結論　 /　 棄却','独自に救える例が限られ、事前条件を満たさなかったため提出を見送った。'),'#99　 /　 比較元は外部群が #80、天然物群が #29。各行はそれぞれ同じ分子での変更前後の差。')
-slide('06　提出記録','最終順位は925位、Private は0.372','<p>Public で 0.532 だった提出のうち、モデル群の合意を加点した <strong>#83</strong> は Private で 0.372。公開版を再現した #80 は 0.370 だった。</p><p>手元で改善幅が一番大きかった #93 は、Private で #80 と同じ表示値になった。どの分子で差がついたかは分からない。</p>',table('提出抜粋|Public|Private','#80　公開版再現|0.532|0.370','#83　合意を加点|0.532|0.372','#87　候補生成|0.532|0.370','#93　昇格の再検討|0.528|0.370','#97　複数経路|0.532|0.370'),'Kaggle 最終順位表と提出履歴　 /　 2026年12月15日確認。Public 順位は950位。')
-slide('06　振り返り','次は、最後に一度だけ開く検証群を残す','<h1 style="font-size:2em">どこで正解を<br>失ったのか。</h1><p>同じ186分子と250分子を繰り返し見て、条件を選んだ。手元の差には、その標本に合わせた分も含まれうる。</p>',row('探索　 /　 #78','候補を増やす前に、救える正解の上限を数える。')+row('生成　 /　 #87','既存の候補から漏れた正解を拾った数と、押し出した数を両方数える。')+row('順位　 /　 #95・#97','二択に強くても、上位の候補は難しい。元の1位を壊した数まで追う。'),'採否の基準を事前に決め、仮説選択に使っていない分子群で最後に確かめる。',true)
-slide('付録　出典','公開情報と自分の検証を分けて読む','<h3>公開資料 ↗</h3><a href="https://pubchem.ncbi.nlm.nih.gov/compound/335">PubChem · o-クレゾール</a><a href="https://pubchem.ncbi.nlm.nih.gov/compound/Anisole">PubChem · アニソール</a><a href="https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra">Kaggle · Enveda CASMI 2026</a><a href="https://www.kaggle.com/code/ishankarnick/casmi26-lb-0-512-parent-spectrum-evidence">ishankarnick · Parent Spectrum Evidence</a><a href="https://www.kaggle.com/code/alexchilton/casmi26-0-511-what-moved-the-board-77-arms">alexchilton · What Moved the Board</a><a href="https://www.kaggle.com/code/mizeroluckygall/casmi26-twelve-model-rank-2-25-fusion">mizeroluckygall · Twelve Model Fusion</a>',row('自分の記録　 /　 # は実験 Issue 番号','主指標は評価ハーネスの出力。部分検証は実験別の集計。Public と Private は Kaggle 提出履歴から抜粋。')+row('95%区間の読み方','同じ分子の変更前後を対にして差の揺れを推定した。多数の仮説から良い案を選んだ影響は含まない。')+row('図とデータ','構造例とピーク図は説明用。競技データやモデルの重みは掲載していない。'),'Enveda CASMI 2026　 /　 kazu02　 ·　 Home で表紙へ')
-$('main').innerHTML=pages.map(p=>p.html).join('')
-const menu=$('select'),sections=[...document.querySelectorAll('section')],rank=$('#rank')
-pages.forEach((p,i)=>menu.add(new Option(two(i+1)+'　'+(p.title),i)))
-rank.oninput=()=>{let n=+rank.value;$('#points').textContent=n===26?'圏外 → 0 点':n+' 位 → '+(1/n).toFixed(3)+' 点'}
-rank.oninput()
-let idx=0
-function show(n){
- idx=Math.max(0,Math.min(pages.length-1,Number.isInteger(n)?n:0))
- sections.forEach((s,i)=>s.hidden=i!==idx)
- menu.selectedIndex=idx
- $('progress').value=(idx+1)/pages.length
- $('#prev').disabled=!idx
- $('#next').disabled=idx===pages.length-1
- document.title=two(idx+1)+' / '+pages.length+' ｜ '+pages[idx].title+' ｜ CASMI 2026'
- window.scrollTo(0,0)
+const pair = svg(282,'OH の隣に CH₃ があるオルト体 A と、向かい側にあるパラ体 B',
+    cresol(107,false)+cresol(368,true)+'<path d="M254 20V264" stroke="var(--line)"/>')
+const spectrum = svg(201,'断片の質量電荷比と信号強度を表す模式図',
+  '<text x="9" y="21">強度</text><path d="M27 35V162H484" stroke="currentColor" fill="none"/>'+
+  [12,28,5,61,17,118,10,29,9,89,37,8,54,15,5,73,16,9].map((v,i) =>
+    `<path d="M${47+i*24} 161v-${v}" stroke="var(${v>65?'--rust':'--sea'})" stroke-width="5"/>`).join('')+
+  '<text x="480" y="191" text-anchor="end">質量電荷比（m/z）</text>')
+
+slide(0,'分子の正体を当てる',
+  `<p class="eyebrow">Kaggle　／　Enveda CASMI 2026</p>
+   <h1>分子の正体を<br>当てる</h1>
+   <p class="lead" style="margin-top:1.1em">手元の186問で、正解を1位に選べた問題が<strong>97問から106問</strong>に増えました。</p>
+   <p>この9問の改善が、なぜ本番の得点にはつながらなかったのでしょうか。</p>`,
+  panel('同じ重さの二つの候補。どちらが正解？',pair+
+    note('例はクレゾールという分子。オレンジの部分が付く場所に注目してください。')),
+  'まず、私たちに何が与えられ、何を答える大会だったかを見てみましょう。',true)
+
+slide(0,'手掛かりは、分子を壊したときの「断片」',
+  `<p class="lead">分子一つにつき1問です。元の分子の構造を予想して、<strong>最大25個の候補を確からしい順に並べます。</strong></p>
+   <p>装置で分子に電荷を持たせ、衝突させて壊します。どんな断片がどれくらい現れたかを記録したグラフが「質量スペクトル」です。</p>`,
+  panel('入力　／　質量スペクトルの模式図',spectrum+
+    note('横の位置は断片の質量を電荷数の絶対値で割った値。棒の高さは信号の強さです。')+
+    line('出力　／　構造の候補','1位 A　 2位 B　 …'),true),
+  'そもそも、元の分子の重さだけで答えは決まらないのでしょうか。')
+
+slide(0,'同じ原子でも、つなぐ場所が違えば別の答え',
+  `<p>表紙の二つを見比べます。六角形の角は炭素、線は原子どうしのつながりです。炭素に付く水素は省略しています。</p>
+   <p><strong>OH</strong> は酸素と水素が1個ずつ。<strong class="warn">CH₃</strong> は炭素1個と水素3個です。Aでは二つが隣同士、Bでは向かい側にあります。</p>
+   <p>どちらも炭素7個、水素8個、酸素1個。重さが同じなので、断片の出方も手掛かりに順位を決めます。</p>`,
+  panel('説明用の例　／　位置だけが違う異性体',pair+
+    note('A はオルトクレゾール、B はパラクレゾール。どちらの分子式も C₇H₈O です。')),
+  'ここからは例として、A が正解だとします。A を何位に置くと何点になるでしょうか。')
+
+const scoreBar = (name,n) => `<div class="bar"><span>${name}</span><div class="track"><i style="--w:${100*n}%"></i></div><b>${n.toFixed(2)} 点</b></div>`
+slide(0,'正解の A を2位から1位に上げると、0.5点増える',
+  `<p class="lead">正解が1位なら1点、2位なら半分の0.5点。25位までに入らなければ0点です。</p>
+   <p>1問の得点は <strong>1 ÷ 正解の順位</strong>。この得点を全問で平均したものが、大会のスコア「MRR@25」です。</p>
+   <p>つまり、正解を候補に入れることと、できるだけ上に置くことの両方が大切です。</p>`,
+  panel('1問の得点　／　A が正解の場合',
+    scoreBar('1位',1)+scoreBar('2位',.5)+scoreBar('25位',.04)+
+    '<label class="between" for="rank">A の順位を動かす<output id="points"></output></label>'+
+    '<input id="rank" type="range" min="1" max="26" value="2" aria-label="正解の順位">'+
+    note('一番右は25位より下。候補に A がないときも同じ0点です。'),true),
+  'では、実際の回答では、正解はどのあたりに並んでいたのでしょうか。')
+
+const dots = Array.from({length:186},(_,i) =>
+  '<i class="'+(i<97?'first':i<174?'rank':'out')+'"></i>').join('')
+slide(1,'186問を解くと、1位を外したのは89問',
+  `<p>公開された方法を再現し、正解が分かっている186問を解かせました。これが今回の<strong>比較の基準</strong>です。</p>
+   <p><strong class="warn">12問</strong>は、25個の候補の中に正解がありません。並べ替えるだけでは得点できません。</p>
+   <p><strong>77問</strong>は、正解が候補にありながら、別の構造を1位にしていました。</p>`,
+  panel('手元の186問　／　1つの印が1問',
+    '<div class="tiles" aria-hidden="true">'+dots+'</div>'+
+    '<div class="legend"><div><b class="num">97</b>● 1位</div><div class="good"><b class="num">77</b>■ 2〜25位</div><div class="warn"><b class="num">12</b>○ 圏外</div></div>'+
+    note('基準の平均得点は 0.6602。二つの実験をそれぞれこの基準と比べます。')),
+  'まず、正解が候補にない12問を何とかできないか、考えました。')
+
+slide(2,'実験①　足りない候補を、断片から作れないか',
+  `<p class="lead">既知の分子を部品に分け、観測された断片と重さが合う部品をつなぎ直して、新しい構造を作りました。</p>
+   <p>例えば、酢酸とエタノールから、水1個分を引いた構造を考えます。組み上がった候補の重さが測定値と合うかを確かめます。</p>
+   <p>重さが合う構造は複数あります。そこで、予測モデルの評価が元の最下位を上回れば、候補を一つ入れ替えました。</p>`,
+  panel('組み替え方の一例　／　オレンジが水になる部分',
+    `<div class="center">
+      <div class="formula"><span>CH₃CO<span class="warn">OH</span></span> ＋ <span><span class="warn">H</span>OCH₂CH₃</span></div>
+      <small>酢酸　＋　エタノール</small>
+      <div aria-hidden="true" class="eq">↓</div>
+      <div class="formula"><span>CH₃COOCH₂CH₃</span> ＋ <span class="warn">H₂O</span></div>
+      <small>酢酸エチル　＋　水</small>
+    </div>`+note('構造を計算で組み立てる例です。実際に合成したり、断片から反応経路を特定したりしたわけではありません。'),true),
+  '見るべき数字は、新しい候補を何個作ったかよりも、圏外の12問を何問救えたかです。')
+
+slide(2,'実験①の結果　正解が入った問題は2問減った',
+  `<p>新しい候補を最終回答に採用したのは、186問のうち<strong>36問</strong>でした。</p>
+   <p>ところが、狙っていた12問のうち、新しく正解が入った問題は<strong class="warn">0問</strong>。逆に、もともと正解が入っていた2問で、その正解を押し出してしまいました。</p>
+   <p>新しい構造を作れても、25個の枠に正解を残せなければ、得点にはつながりません。</p>`,
+  panel('同じ186問で、正解が25位以内にある問題を数える',
+    line('変更前　97問 ＋ 77問','174問')+
+    line('圏外の12問から新しく入った','＋ 0問')+
+    line('正解が押し出された','− 2問')+
+    '<div class="between"><b>変更後</b><b class="num warn">172問</b></div>'+
+    note('この実験では1位を固定。平均得点は 0.6602 から 0.6598 へわずかに下がりました。')),
+  '次は基準の回答に戻り、正解がすでに2〜25位にある77問に目を向けます。')
+
+const order = (name,one,two) => `<div class="flow"><span>${name}</span><span class="molecule ${one.toLowerCase()}">${one}</span><span class="molecule ${two.toLowerCase()}">${two}</span></div>`
+slide(2,'実験②　最後に1位が変わったとき、元に戻すべきか',
+  `<p>例のクレゾールに戻ります。A が正解です。基準のプログラムは終盤で、既知の分子のスペクトルと照らし合わせ、よく似た候補を1位に上げることがあります。</p>
+   <p>もし B も似た断片を出すなら、照合によって<strong>正しかった A が2位に落ちる</strong>かもしれません。</p>
+   <p>そこで、同じ分子式の A と B が入れ替わり、それまでずっと1位だった A が2位に落ちたら、元の順に戻しました。B との一致が特に強いときは、順位を保ちました。</p>`,
+  panel('説明用の例　／　正解は A。予測時は未知',
+    '<div class="flow tag"><span>処理の段階</span><span>1位</span><span>2位</span></div>'+
+    order('照合の前','A','B')+order('照合の後','B','A')+order('今回の変更','A','B')+
+    note('この例では 0.5 点から 1 点に増えます。もし正解が B なら、反対に 0.5 点を失います。'),true),
+  '入れ替えで助かった問題と、正しかったのに崩した問題を両方数えます。')
+
+slide(2,'実験②の結果　1位の正解が97問から106問に増えた',
+  `<p>186問のうち、条件に当てはまった13問で1位と2位を交換しました。</p>
+   <p><strong>9問で正解が2位から1位に上がり、逆に落ちた問題は0問。</strong>残り4問は、上位のどちらも不正解でした。</p>
+   <p>冒頭の「9問増えた」は、この実験のことです。手元の結果だけなら、採用したくなる数字でした。</p>`,
+  panel('入れ替えた13問の内訳',
+    '<div class="stats"><div><b class="num good">9</b>改善</div><div><b class="num warn">0</b>悪化</div><div><b class="num">4</b>変化なし</div></div>'+
+    '<p class="eq center">9問 × 0.5点 ÷ 186問 ≈ <strong>＋0.0242</strong></p>'+
+    line('手元の平均得点','0.6602 → 0.6844')+note('交換しなかった173問は、候補も得点もそのままです。')),
+  '同じルールを、正解を知らない大会の問題に使ったらどうなったでしょうか。')
+
+slide(3,'本番の最終評価では、基準と同点だった',
+  `<p>大会では正解を伏せた別の問題が出ます。一部の問題の得点が大会中に公開され、残りの問題の得点で最終順位が決まります。</p>
+   <p>基準と実験②を<strong>同じ問題に対して横に比べる</strong>と、手元では伸びたのに、大会中は下がり、最終評価は同点でした。</p>
+   <p>本番でどの問題を直し、どの問題を崩したかは分かりません。</p>`,
+  panel('1行ずつ、基準と実験②を比較',
+    `<table><thead><tr><th>採点対象</th><th>基準</th><th>実験②</th><th>差</th></tr></thead>
+    <tbody><tr><td>手元の186問</td><td>0.6602</td><td>0.6844</td><td class="good">+0.0242</td></tr>
+    <tr><td>大会中<br><small>Public</small></td><td>0.532</td><td>0.528</td><td class="warn">−0.004</td></tr>
+    <tr><td>最終評価<br><small>Private</small></td><td>0.370</td><td>0.370</td><td>0.000</td></tr></tbody></table>`+
+    note('行ごとに問題が違います。大会の得点と差は表示された小数3桁で比較しています。'),true),
+  '手元で改善した9問に、何か共通点はなかったのでしょうか。')
+
+slide(3,'入れ替えた13問は、すべて同じ提供元のデータだった',
+  `<p>手元の186問をデータの提供元で分け直しました。すると、入れ替えた13問はすべて<strong>一つの提供元の67問</strong>に集中していました。</p>
+   <p>しかも私たちは、同じ186問を何度も見て、間違いを直す条件を考えていました。特定のデータにだけ合う規則を選んだ可能性があります。</p>
+   <p>本番で伸びなかった原因は断定できません。確かなのは、別の提供元でも効果があるかを、この結果では判断できないことです。</p>`,
+  panel('実験②の入れ替えを、提供元ごとに追う',
+    `<table><thead><tr><th>提供元</th><th>問題数</th><th>交換</th><th>改善</th></tr></thead>
+    <tbody><tr><td>MULTIPLEX</td><td>67</td><td><strong>13</strong></td><td><strong>9</strong></td></tr>
+    <tr><td>その他</td><td>119</td><td>0</td><td>0</td></tr>
+    <tr><td>合計</td><td>186</td><td>13</td><td>9</td></tr></tbody></table>`+
+    note('残り119問ではルールが一度も働いていません。この119問での改善も悪化も0問です。')),
+  'では、チームの最終成績はどうだったでしょうか。')
+
+slide(3,'最終925位。得点が伸びたのは別の案だった',
+  `<p class="eyebrow">Enveda CASMI 2026　最終成績</p>
+   <div class="num hero">925<span style="font-size:.48em"> 位</span></div>
+   <p class="lead">最終スコア　<strong>0.372</strong></p>
+   <p>別の案では、1位を固定しました。2位以下だけを並べ替え、二組の予測モデルがそろって高く評価した候補を上げました。これが最終成績と同じ0.372でした。</p>
+   <p>基準との差は0.002。この差が別の問題でも続くかは、今回の結果だけでは判断できません。</p>`,
+  panel('代表的な提出　／　得点が高いほど良い',
+    `<table><thead><tr><th>方法</th><th>手元</th><th>最終評価</th></tr></thead>
+    <tbody><tr><td>基準のまま</td><td>0.6602</td><td>0.370</td></tr>
+    <tr><td>① 候補を作る</td><td>0.6598</td><td>0.370</td></tr>
+    <tr><td>② 1位を戻す</td><td><strong>0.6844</strong></td><td>0.370</td></tr>
+    <tr><td>別案　2位以下を変更</td><td>0.6604</td><td><strong>0.372</strong></td></tr></tbody></table>`+
+    note('手元は同じ186問。最終評価は大会終了時の Private スコアです。')),
+  '次に変えたいのは、どの結果を見て「改善した」と判断するかです。',true)
+
+slide(3,'次は、最後まで答えを見ない問題を残す',
+  `<p class="lead">私たちはAIと一緒に、間違いを調べては修正案を試しました。そのたびに同じ問題で採点すると、<strong>その問題に限って効く工夫</strong>も選んでしまいます。</p>
+   <p>もし実験②をやり直すなら、条件を決める前に提供元を分けます。別の提供元で何問に適用でき、どれだけ正解が増減したかを最後に確かめます。</p>`,
+  panel('次回の進め方',
+    `<h3>1　最初に分ける</h3><p>同じ構造が両側に入らないようにし、最終確認に使う提供元を取り分ける。</p>
+    <div class="between"></div>
+    <h3 style="margin-top:.7em">2　試す側で決める</h3><p>自前の方法で失敗を調べ、仮説と中止条件を決める。候補を作れた数と最終得点を分けて追う。</p>
+    <div class="between"></div>
+    <h3 style="margin-top:.7em">3　最後に一度だけ比べる</h3><p>方式を固定し、取っておいた問題で基準と比較する。</p>`,true),
+  '手元で増えた9問から学んだのは、仮説を作る問題と、確かめる問題を分ける大切さです。')
+
+slide(3,'実験記録と出典',
+  `<div class="sources"><h3>実験を詳しく読む</h3>
+    <a href="https://github.com/kazu-dota/CASMI-2026/tree/main/showcase">9実験の比較と評価ファイル</a>
+    <a href="https://github.com/kazu-dota/CASMI-2026/pull/88">実験①　候補生成と最終回答の比較</a>
+    <a href="https://github.com/kazu-dota/CASMI-2026/blob/cb243abcfa26a36b0e84376ad73e32194fb9414a/experiments/93-promotion-audit/README.md">実験②　13問の内訳とデータの偏り</a>
+    <a href="https://github.com/kazu-dota/CASMI-2026/blob/main/showcase/retrospective.md">振り返りと次回の検証計画</a>
+    <a href="https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/leaderboard">Kaggle 最終順位表</a></div>
+    ${note('大会結果は2026年12月15日に確認した順位表と提出履歴によります。構造図とスペクトルは説明用です。')}`,
+  panel('本文の呼び方と実験番号',
+    line('基準　公開手法を再現','#80')+line('実験①　候補を作る','#87')+
+    line('実験②　1位を戻す','#93')+line('別案　2位以下を変更','#83')+
+    '<a style="display:block;margin-top:1em" href="https://www.kaggle.com/code/mizeroluckygall/casmi26-twelve-model-rank-2-25-fusion">基準に使った公開コード（12モデル）</a>'+
+    note('手元の186問は仮説の探索に再利用しました。公開モデルの学習データとの重複は確認できていません。')),
+  '目次から各ページへ移動できます。Home キーで表紙に戻ります。')
+
+$('main').innerHTML = slides.map(s=>s.html).join('')
+const sections = [...document.querySelectorAll('section')]
+const menu = $('select'), rank = $('#rank')
+slides.forEach((s,i)=>menu.add(new Option(two(i+1)+'　'+s.title,i)))
+function updateRank(){
+  const n = Number(rank.value)
+  const label = n===26 ? '圏外 → 0点' : n+'位 → '+(1/n).toFixed(3)+'点'
+  $('#points').textContent = label
+  rank.setAttribute('aria-valuetext',label)
 }
-const go=n=>location.hash=Math.max(1,Math.min(pages.length,n+1))
-onhashchange=()=>show(Number(location.hash.slice(1))-1)
-onhashchange()
-menu.onchange=()=>{go(menu.selectedIndex);menu.blur()}
-$('#prev').onclick=()=>go(idx-1)
-$('#next').onclick=()=>go(idx+1)
-onkeydown=e=>{
- if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select'))return
- const n={ArrowLeft:idx-1,ArrowRight:idx+1,Home:0,End:pages.length-1}[e.key]
- if(Number.isInteger(n)){e.preventDefault();go(n)}
+rank.oninput = updateRank
+updateRank()
+let current=1
+function show(){
+  const requested = Number(location.hash.slice(1))
+  // Keep shared links to the previous edition's results, lessons and sources.
+  const aliases = {22:12,23:13,24:14}
+  const n = aliases[requested] || requested
+  current = Number.isInteger(n) && n>=1 && n<=slides.length ? n : 1
+  sections.forEach((s,i)=>s.hidden=i+1!==current)
+  menu.selectedIndex=current-1
+  $('progress').value=current/slides.length
+  $('#counter').textContent=two(current)+' / '+slides.length
+  $('#prev').disabled=current===1
+  $('#next').disabled=current===slides.length
+  document.title=two(current)+' / '+slides.length+' ｜ '+slides[current-1].title+' ｜ CASMI 2026'
+  window.scrollTo(0,0)
 }
-</script></html>
+function go(n){location.hash=Math.max(1,Math.min(slides.length,n));show()}
+window.addEventListener('hashchange',show)
+show()
+menu.onchange=()=>{go(menu.selectedIndex+1);menu.blur()}
+$('#prev').onclick=()=>go(current-1)
+$('#next').onclick=()=>go(current+1)
+$('#print').onclick=()=>window.print()
+window.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select'))return
+  const n={ArrowLeft:current-1,ArrowRight:current+1,Home:1,End:slides.length}[e.key]
+  if(Number.isInteger(n)){e.preventDefault();go(n)}
+})
+</script>
+</body>
+</html>
